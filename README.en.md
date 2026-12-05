@@ -1,14 +1,16 @@
 <div align="center">
 
-# ⚡ Bez Filtra
+# ⚡ Bez Filtra (Bez-Filtra-AI)
 
-**A fully private, self-hosted AI assistant with zero censorship.**
+**Private uncensored AI assistant — local LLM via Ollama on your GPU · Prywatny asystent AI bez cenzury — lokalny LLM przez Ollama na GPU**
+
+A fully private, self-hosted AI assistant with zero censorship.
 
 No filters. No taboo topics. No data in the cloud.
 
 [![Live](https://img.shields.io/badge/LIVE-bezfiltra.beer-a78bfa?style=for-the-badge&logo=cloudflare&logoColor=white)](https://bezfiltra.beer)
-[![Stack](https://img.shields.io/badge/Stack-React%20%2B%20Node%20%2B%20Ollama-60a5fa?style=for-the-badge)](#stack)
-[![License](https://img.shields.io/badge/License-MIT-green?style=for-the-badge)](#)
+[![Stack](https://img.shields.io/badge/Stack-React%20%2B%20Node%20%2B%20Ollama-60a5fa?style=for-the-badge)](#tech-stack)
+[![License](https://img.shields.io/github/license/pi0trdotsys/Bez-Filtra-AI?style=for-the-badge)](LICENSE)
 
 🇬🇧 English (this file) · 🇵🇱 [Polski](README.md)
 
@@ -56,7 +58,7 @@ Think of it as a private ChatGPT - but with no censorship, no third-party logins
 
 ---
 
-## Stack
+## Tech stack
 
 | Layer | Technology |
 |---------|-------------|
@@ -94,8 +96,8 @@ Also tested (optional): `huihui_ai/qwen2.5-abliterate:3b/14b`, `huihui_ai/qwen3-
 ### 1. Clone and configure
 
 ```bash
-git clone https://github.com/pi0trdotsys/ai-chat.git
-cd ai-chat
+git clone https://github.com/pi0trdotsys/Bez-Filtra-AI.git
+cd Bez-Filtra-AI
 cp .env.example .env
 nano .env
 ```
@@ -230,6 +232,20 @@ Migrating from an older version that wrote to `logs/conversations.jsonl`? Run `.
 ## Sessions & auth
 
 Auth is a single shared password + JWT (no per-user accounts). Tokens are valid for 30 days and get silently refreshed while the app is open (on load, every 12h, and whenever the tab regains focus), so as long as you open the app at least once within that window your session never really dies. If you genuinely stay away longer than that, the token expires for real - the app now detects that cleanly (401) and drops you back to the login screen with a clear notice, instead of looping on a stuck error.
+
+For developer documentation (configuration, deployment, performance tuning, maintenance) see [DEVELOPMENT.md](DEVELOPMENT.md).
+
+---
+
+## Project status
+
+Active
+
+---
+
+## License
+
+MIT — see [LICENSE](LICENSE).
 
 ---
 
