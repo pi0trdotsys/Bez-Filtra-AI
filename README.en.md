@@ -2,7 +2,7 @@
 
 # ⚡ Bez Filtra (Bez-Filtra-AI)
 
-**Private uncensored AI assistant — local LLM via Ollama on your GPU · Prywatny asystent AI bez cenzury — lokalny LLM przez Ollama na GPU**
+**Private uncensored AI assistant - local LLM via Ollama on your GPU · Prywatny asystent AI bez cenzury - lokalny LLM przez Ollama na GPU**
 
 A fully private, self-hosted AI assistant with zero censorship.
 
@@ -245,7 +245,7 @@ Active
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
+MIT - see [LICENSE](LICENSE).
 
 ---
 
