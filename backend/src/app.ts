@@ -95,7 +95,10 @@ const buildSummary = (s: ChatStats): string => {
 }
 
 app.use(cors({ origin: process.env.FRONTEND_URL || '*' }))
-app.use(express.json())
+// Front wysyła całą historię rozmowy, a domyślne 100 kB kończyło długie czaty
+// błędem 413, zanim zadziałało okno przesuwne i streszczanie. 1 MB to domyślny
+// limit nginx (client_max_body_size), więc większe body i tak by tu nie dotarło.
+app.use(express.json({ limit: '1mb' }))
 
 app.use((req, _res, next) => {
   log(`${req.method} ${req.path} | ip=${req.ip}`)

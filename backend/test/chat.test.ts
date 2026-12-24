@@ -109,3 +109,10 @@ test('health, status i models odpowiadają z listy modeli Ollamy', async () => {
   const models = await (await t.request('/api/models', { token })).json()
   assert.deepEqual(models, { models: [{ name: 'model-a:8b', sizeMB: 5000 }], default: 'model-a:8b' })
 })
+
+test('długa rozmowa powyżej 100 kB nadal przechodzi', async () => {
+  const messages = Array.from({ length: 60 }, () => user('ż'.repeat(5000)))
+  const res = await chat({ messages })
+  assert.equal(res.status, 200)
+  assert.equal(sseEvents(await res.text()).at(-1), '[DONE]')
+})
