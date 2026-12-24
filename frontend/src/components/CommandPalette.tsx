@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { motion } from 'framer-motion'
 import { describeModel, type ModelEntry } from '@/lib/models'
-import type { Conversation } from '@/lib/conversations'
+import { displayTitle, type Conversation } from '@/lib/conversations'
+import { plural, t, useLanguage } from '@/lib/i18n'
 import { SearchIcon, SlidersIcon, PlusIcon, ChatIcon, ModelIcon } from './Icons'
 
 interface CommandPaletteProps {
@@ -37,6 +38,7 @@ export function CommandPalette({
   onClose, conversations, models, selectedModel, defaultModel,
   onNewChat, onSelectConversation, onSelectModel, onOpenPersona, onJumpTo,
 }: CommandPaletteProps) {
+  const { lang } = useLanguage()
   const [query, setQuery] = useState('')
   const [sel, setSel] = useState(0)
   const listRef = useRef<HTMLDivElement>(null)
@@ -50,8 +52,8 @@ export function CommandPalette({
 
     // Akcje
     const actions: Item[] = [
-      { key: 'new', icon: <PlusIcon size={15} />, label: 'Nowa rozmowa', run: onNewChat },
-      { key: 'persona', icon: <SlidersIcon size={15} />, label: 'Ustaw personę rozmowy', run: onOpenPersona },
+      { key: 'new', icon: <PlusIcon size={15} />, label: t('chat.new'), run: onNewChat },
+      { key: 'persona', icon: <SlidersIcon size={15} />, label: t('palette.persona'), run: onOpenPersona },
     ]
     out.push(...actions.filter(a => !q || match(a.label)))
 
@@ -62,8 +64,8 @@ export function CommandPalette({
       out.push({
         key: 'model:' + m.name,
         icon: <ModelIcon name={meta.icon} size={15} color={`rgb(${meta.accentRgb})`} />,
-        label: `Model: ${meta.label}`,
-        sub: m.name === current ? 'aktywny' : meta.tags.join(' · '),
+        label: t('palette.model', { name: meta.label }),
+        sub: m.name === current ? t('models.active') : meta.tags.join(' · '),
         run: () => onSelectModel(m.name),
       })
     }
@@ -71,7 +73,8 @@ export function CommandPalette({
     // Rozmowy (po tytule i treści) + przeskok do konkretnej wiadomości
     const convs = [...conversations].sort((a, b) => b.updatedAt - a.updatedAt)
     for (const c of convs) {
-      const inTitle = !q || match(c.title)
+      const title = displayTitle(c.title)
+      const inTitle = !q || match(title)
       const hits = q ? c.messages.filter(m => match(m.content)) : []
       if (q && !inTitle && hits.length === 0) continue
       if (q && onJumpTo) {
@@ -79,7 +82,7 @@ export function CommandPalette({
           out.push({
             key: `msg:${c.id}:${m.id}`,
             icon: <SearchIcon size={15} />,
-            label: c.title,
+            label: title,
             sub: snippet(m.content, q),
             run: () => onJumpTo(c.id, m.id),
           })
@@ -89,15 +92,15 @@ export function CommandPalette({
         out.push({
           key: 'conv:' + c.id,
           icon: <ChatIcon size={15} />,
-          label: c.title,
-          sub: `${c.messages.length} wiadomości`,
+          label: title,
+          sub: plural('messages', c.messages.length),
           run: () => onSelectConversation(c.id),
         })
       }
     }
 
     return out
-  }, [q, models, conversations, current, onNewChat, onOpenPersona, onSelectModel, onSelectConversation, onJumpTo])
+  }, [lang, q, models, conversations, current, onNewChat, onOpenPersona, onSelectModel, onSelectConversation, onJumpTo])
 
   useEffect(() => { setSel(0) }, [q])
 
@@ -145,7 +148,7 @@ export function CommandPalette({
             autoFocus
             onChange={e => setQuery(e.target.value)}
             onKeyDown={onKey}
-            placeholder="Szukaj rozmów, zmień model, wykonaj akcję…"
+            placeholder={t('palette.placeholder')}
             className="flex-1 bg-transparent border-none outline-none text-sm"
             style={{ color: 'var(--ink)' }}
           />
@@ -154,7 +157,7 @@ export function CommandPalette({
 
         <div ref={listRef} className="overflow-y-auto p-1.5" style={{ maxHeight: '50vh' }}>
           {items.length === 0 && (
-            <p className="text-sm text-center py-6" style={{ color: 'var(--ink-faint)' }}>Brak wyników</p>
+            <p className="text-sm text-center py-6" style={{ color: 'var(--ink-faint)' }}>{t('common.noResults')}</p>
           )}
           {items.map((it, i) => (
             <button

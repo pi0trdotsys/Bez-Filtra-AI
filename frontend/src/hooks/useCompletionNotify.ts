@@ -1,21 +1,20 @@
 import { useEffect, useRef } from 'react'
 import { playBeep } from '@/lib/notify'
+import { t } from '@/lib/i18n'
 
 // Gdy odpowiedź kończy się, a użytkownik jest na innej karcie:
 // dźwięk + migający tytuł + (jeśli pozwoli) powiadomienie systemowe.
 export function useCompletionNotify(isStreaming: boolean) {
   const prev = useRef(isStreaming)
   const flashRef = useRef<number | null>(null)
-  const baseTitle = useRef<string>('Bez Filtra')
 
   // Zatrzymaj miganie po powrocie na kartę (montowane raz)
   useEffect(() => {
-    baseTitle.current = document.title
     const stop = () => {
       if (flashRef.current) {
         clearInterval(flashRef.current)
         flashRef.current = null
-        document.title = baseTitle.current
+        document.title = t('app.title')
       }
     }
     const onVisible = () => { if (!document.hidden) stop() }
@@ -36,13 +35,13 @@ export function useCompletionNotify(isStreaming: boolean) {
       if (!flashRef.current) {
         let on = false
         flashRef.current = window.setInterval(() => {
-          document.title = on ? baseTitle.current : '✅ Odpowiedź gotowa!'
+          document.title = on ? t('app.title') : t('notify.titleFlash')
           on = !on
         }, 1000)
       }
       if ('Notification' in window && Notification.permission === 'granted') {
         try {
-          new Notification('✅ Odpowiedź gotowa', { body: 'Model skończył odpowiadać.' })
+          new Notification(t('notify.title'), { body: t('notify.body') })
         } catch {
           // ignorujemy
         }

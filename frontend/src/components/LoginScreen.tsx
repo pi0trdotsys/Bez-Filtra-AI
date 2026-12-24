@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { motion } from 'framer-motion'
 import { fetchToken } from '@/api/chat'
+import { t } from '@/lib/i18n'
+import { LanguageSwitch } from './LanguageSwitch'
 
 interface LoginScreenProps {
   onLogin: () => void
@@ -9,19 +11,19 @@ interface LoginScreenProps {
 
 export function LoginScreen({ onLogin, notice }: LoginScreenProps) {
   const [password, setPassword] = useState('')
-  const [error, setError] = useState('')
+  const [error, setError] = useState(false)
   const [loading, setLoading] = useState(false)
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setLoading(true)
-    setError('')
+    setError(false)
     try {
       const token = await fetchToken(password)
       localStorage.setItem('token', token)
       onLogin()
     } catch {
-      setError('Nieprawidłowe hasło')
+      setError(true)
     } finally {
       setLoading(false)
     }
@@ -46,13 +48,13 @@ export function LoginScreen({ onLogin, notice }: LoginScreenProps) {
             Bez Filtra
           </h1>
           <p style={{ color: 'var(--ink-soft)' }} className="text-sm">
-            Odpowiedź na każde pytanie
+            {t('app.tagline')}
           </p>
           <p
             className="mt-5"
             style={{ fontSize: 10, letterSpacing: '0.22em', color: 'var(--ink-faint)', textTransform: 'uppercase' }}
           >
-            bez cenzury · bez tematów tabu
+            {t('app.motto')}
           </p>
         </div>
 
@@ -71,7 +73,7 @@ export function LoginScreen({ onLogin, notice }: LoginScreenProps) {
             type="password"
             value={password}
             onChange={e => setPassword(e.target.value)}
-            placeholder="Hasło"
+            placeholder={t('login.password')}
             className="w-full rounded-lg px-4 py-3 text-sm outline-none"
             style={{
               background:'var(--surface)',
@@ -82,7 +84,7 @@ export function LoginScreen({ onLogin, notice }: LoginScreenProps) {
           />
           {error && (
             <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="text-sm text-center" style={{ color: '#C0392B' }}>
-              {error}
+              {t('login.wrongPassword')}
             </motion.p>
           )}
           <button
@@ -91,9 +93,10 @@ export function LoginScreen({ onLogin, notice }: LoginScreenProps) {
             className="w-full rounded-lg py-3 text-sm font-semibold transition-opacity disabled:opacity-40"
             style={{background:'var(--accent)',color:'#fff'}}
           >
-            {loading ? 'Logowanie...' : 'Wejdź'}
+            {loading ? t('login.loading') : t('login.submit')}
           </button>
         </form>
+        <LanguageSwitch className="mt-8 mx-auto w-44" />
       </motion.div>
     </div>
   )

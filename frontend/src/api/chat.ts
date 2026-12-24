@@ -1,15 +1,16 @@
 import type { Message, TokenResponse, ChatEvent, MessageStats } from '@/types/chat'
 import { notifyUnauthorized } from '@/lib/session'
+import { langHeader, t } from '@/lib/i18n'
 
 const getToken = () => localStorage.getItem('token')
 
 export async function fetchToken(password: string): Promise<string> {
   const res = await fetch('/api/token', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json', ...langHeader() },
     body: JSON.stringify({ password }),
   })
-  if (!res.ok) throw new Error('Nieprawidłowe hasło')
+  if (!res.ok) throw new Error(t('login.wrongPassword'))
   const data: TokenResponse = await res.json()
   return data.token
 }
@@ -20,6 +21,7 @@ export async function* streamChat(messages: Message[], opts: { model?: string; s
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
+      ...langHeader(),
       Authorization: `Bearer ${getToken()}`,
     },
     body: JSON.stringify({
@@ -32,9 +34,9 @@ export async function* streamChat(messages: Message[], opts: { model?: string; s
 
   if (res.status === 401) {
     notifyUnauthorized()
-    throw new Error('Sesja wygasła - zaloguj się ponownie')
+    throw new Error(t('error.sessionExpired'))
   }
-  if (!res.ok) throw new Error('Błąd zapytania')
+  if (!res.ok) throw new Error(t('error.request'))
 
   const reader = res.body!.getReader()
   const decoder = new TextDecoder()

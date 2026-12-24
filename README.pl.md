@@ -19,17 +19,18 @@ Bez Filtra to czat z modelami językowymi, które działają na Twoim serwerze p
 ChatGPT bez odmów, bez tematów tabu, bez konta w zewnętrznej firmie i bez opłat za tokeny. Serwer zapisuje jednak kopię każdej rozmowy
 razem z adresem IP: zobacz [Prywatność](#prywatność).
 
-Interfejs jest po polsku, a aplikacja każe modelom zawsze odpowiadać po polsku.
+Interfejs jest po polsku i po angielsku. Domyślnie wybiera język przeglądarki, a przełączysz go w każdej chwili. Aplikacja każe też modelom
+odpowiadać w wybranym języku.
 
 ## Zrzuty ekranu
 
 | Jasny motyw | Ciemny motyw | Wybór modelu |
 |:---:|:---:|:---:|
-| <img src="docs/screenshot-chat.png" width="280" alt="Rozmowa w jasnym motywie: odpowiedź z tabelą i statystykami, z boku lista rozmów"> | <img src="docs/screenshot-chat-dark.png" width="280" alt="Rozmowa w ciemnym motywie: odpowiedź z pokolorowanym blokiem kodu w Pythonie"> | <img src="docs/screenshot-model-picker.png" width="280" alt="Lista modeli otwarta nad rozmową, każdy z krótkim opisem"> |
+| <img src="docs/screenshots/pl/chat.png" width="280" alt="Rozmowa w jasnym motywie: odpowiedź z tabelą i statystykami, z boku lista rozmów"> | <img src="docs/screenshots/pl/chat-dark.png" width="280" alt="Rozmowa w ciemnym motywie: odpowiedź z pokolorowanym blokiem kodu w Pythonie"> | <img src="docs/screenshots/pl/model-picker.png" width="280" alt="Lista modeli otwarta nad rozmową, każdy z krótkim opisem"> |
 
 | Logowanie na telefonie | Strona statusu na telefonie |
 |:---:|:---:|
-| <img src="docs/screenshot-login.png" width="180" alt="Ekran logowania z jednym polem na hasło"> | <img src="docs/screenshot-status.png" width="180" alt="Strona statusu: usługa działa, model załadowany, niżej obciążenie, pamięć i rdzenie procesora"> |
+| <img src="docs/screenshots/pl/login.png" width="180" alt="Ekran logowania z jednym polem na hasło"> | <img src="docs/screenshots/pl/status.png" width="180" alt="Strona statusu: usługa działa, model załadowany, niżej obciążenie, pamięć i rdzenie procesora"> |
 
 ## Funkcje
 
@@ -42,6 +43,7 @@ Interfejs jest po polsku, a aplikacja każe modelom zawsze odpowiadać po polsku
 - **Porządek w rozmowach**: historia w przeglądarce, przypinanie, eksport do Markdown i persona (własne instrukcje) dla każdej rozmowy.
 - **Czytelne odpowiedzi**: tabele, listy i kolorowany kod, a rozumowanie modeli Qwen 3 i DeepSeek R1 zwinięte w osobnym bloku.
 - **Statystyki na żywo**: tokeny, szybkość oraz szacowane zużycie energii i wody pod każdą odpowiedzią.
+- **Po polsku i po angielsku**: cała aplikacja, komunikaty o błędach i instrukcje dla modelu; zapisane rozmowy i persony zostają bez zmian.
 - **Dobry na telefonie**: instaluje się jak aplikacja, ma motyw jasny, ciemny i automatyczny, a gotową odpowiedź sygnalizuje powiadomieniem.
 
 ## Jak zacząć
@@ -260,7 +262,7 @@ cd ../frontend && npm ci && npm test
 przy każdym pull requeście.
 
 - `backend/`: API, logowanie, połączenie z Ollamą i zapis w Postgresie.
-- `frontend/`: czat, panel admina i strona statusu.
+- `frontend/`: czat, panel admina i strona statusu. Teksty są w `src/lib/messages.ts`, a serwer ma swoje w `backend/src/i18n.ts`.
 - `maintenance/`: strona pokazywana w czasie aktualizacji.
 - `redirect/`: strona dla starego serwera, która kieruje odwiedzających na nowy adres.
 
@@ -268,8 +270,8 @@ Konfigurację, wdrożenie i tuning wydajności opisuje [DEVELOPMENT.md](DEVELOPM
 
 ## Status projektu
 
-Aktywny: kopia autora działa pod adresem [bezfiltra.beer](https://bezfiltra.beer) i wymaga hasła. Znane ograniczenia: jedynym językiem
-jest polski, wszyscy mają wspólne hasło, a zapisu rozmów nie da się wyłączyć.
+Aktywny: kopia autora działa pod adresem [bezfiltra.beer](https://bezfiltra.beer) i wymaga hasła. Znane ograniczenia: wszyscy mają
+wspólne hasło, a zapisu rozmów nie da się wyłączyć.
 
 ## Licencja
 

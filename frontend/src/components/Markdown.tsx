@@ -3,6 +3,7 @@ import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import rehypeHighlight from 'rehype-highlight'
 import 'highlight.js/styles/github-dark.css'
+import { t } from '@/lib/i18n'
 
 // Blok kodu z paskiem nagłówka: nazwa języka + przycisk kopiowania
 function PreBlock({ node, ...props }: ComponentPropsWithoutRef<'pre'> & { node?: unknown }) {
@@ -30,9 +31,9 @@ function PreBlock({ node, ...props }: ComponentPropsWithoutRef<'pre'> & { node?:
   return (
     <div className="code-block">
       <div className="code-block-bar">
-        <span className="code-lang">{lang || 'kod'}</span>
+        <span className="code-lang">{lang || t('message.code')}</span>
         <button type="button" onClick={copy} className="code-copy">
-          {copied ? '✓ skopiowano' : '⧉ kopiuj'}
+          {copied ? `✓ ${t('message.copiedShort')}` : `⧉ ${t('message.copyShort')}`}
         </button>
       </div>
       <pre ref={ref} {...props} />

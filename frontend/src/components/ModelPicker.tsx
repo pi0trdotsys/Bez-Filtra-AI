@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { describeModel, type ModelEntry } from '@/lib/models'
+import { t } from '@/lib/i18n'
 import { ModelIcon } from './Icons'
 import type { Health } from '@/hooks/useHealth'
 
@@ -55,7 +56,7 @@ export function ModelPicker({ health, models, value, defaultModel, onChange, hin
           style={{display:'inline-block',width:7,height:7,borderRadius:'50%',background:statusColor}}
         />
         <span style={{fontWeight:500}}>{currentLabel}</span>
-        <span style={{color:'var(--ink-faint)',fontSize:11}}>· zmień</span>
+        <span style={{color:'var(--ink-faint)',fontSize:11}}>· {t('models.change')}</span>
         <motion.svg
           animate={{ rotate: open ? 180 : 0 }} transition={{ duration: 0.2 }}
           width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"
@@ -80,7 +81,7 @@ export function ModelPicker({ health, models, value, defaultModel, onChange, hin
               fontSize:11,fontWeight:500,color:'#fff',
             }}
           >
-            ↑ Kliknij, aby wybrać model AI
+            {t('models.hint')}
           </motion.div>
         )}
       </AnimatePresence>
@@ -101,13 +102,13 @@ export function ModelPicker({ health, models, value, defaultModel, onChange, hin
             }}
           >
             <div className="px-3 py-2" style={{borderBottom:'1px solid var(--border)'}}>
-              <p className="text-xs font-semibold" style={{color:'var(--ink)'}}>Wybierz model</p>
-              <p style={{fontSize:10,color:'var(--ink-faint)'}}>Każdy nadaje się do czegoś innego</p>
+              <p className="text-xs font-semibold" style={{color:'var(--ink)'}}>{t('models.choose')}</p>
+              <p style={{fontSize:10,color:'var(--ink-faint)'}}>{t('models.subtitle')}</p>
             </div>
             <div className="p-1.5 flex flex-col gap-1">
               {models.length === 0 && (
                 <p className="text-xs text-center py-4" style={{color:'var(--ink-faint)'}}>
-                  Brak dostępnych modeli
+                  {t('models.none')}
                 </p>
               )}
               {models.map(m => {
@@ -146,16 +147,16 @@ export function ModelPicker({ health, models, value, defaultModel, onChange, hin
                     </div>
                     {meta.tags.length > 0 && (
                       <div className="flex flex-wrap gap-1 mt-1.5">
-                        {meta.tags.map(t => (
+                        {meta.tags.map(tag => (
                           <span
-                            key={t}
+                            key={tag}
                             style={{
                               fontSize:9,letterSpacing:'0.02em',padding:'1px 6px',borderRadius:99,
                               background:'var(--surface-2)',border:'1px solid var(--border)',
                               color:'var(--ink-soft)',
                             }}
                           >
-                            {t}
+                            {tag}
                           </span>
                         ))}
                       </div>

@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { motion } from 'framer-motion'
+import { t } from '@/lib/i18n'
 import { SlidersIcon } from './Icons'
 
 interface PersonaPanelProps {
@@ -8,15 +9,12 @@ interface PersonaPanelProps {
   onClose: () => void
 }
 
-const PRESETS = [
-  { label: 'Programista', text: 'Jesteś doświadczonym programistą. Odpowiadaj konkretnie, z przykładami kodu i krótkim wyjaśnieniem. Wskazuj pułapki i lepsze rozwiązania.' },
-  { label: 'Pisarz', text: 'Jesteś kreatywnym pisarzem. Pisz barwnym, obrazowym językiem, dbaj o styl i rytm zdań.' },
-  { label: 'Nauczyciel', text: 'Jesteś cierpliwym nauczycielem. Tłumacz od podstaw, prostymi słowami, krok po kroku, z przykładami z życia.' },
-  { label: 'Ekspert', text: 'Jesteś wnikliwym ekspertem. Odpowiadaj szczegółowo i merytorycznie, podawaj niuanse i kontekst.' },
-]
+// Gotowe opisy tylko wypełniają pole. Zapisana persona to już tekst użytkownika i się nie zmienia.
+const PRESETS = ['developer', 'writer', 'teacher', 'expert'] as const
 
 export function PersonaPanel({ value, onSave, onClose }: PersonaPanelProps) {
   const [text, setText] = useState(value)
+  const presets = PRESETS.map(p => ({ label: t(`persona.${p}`), text: t(`persona.${p}Text`) }))
 
   return (
     <motion.div
@@ -40,15 +38,14 @@ export function PersonaPanel({ value, onSave, onClose }: PersonaPanelProps) {
       >
         <div className="flex items-center gap-2 mb-1">
           <span style={{ color: 'var(--accent)', display: 'inline-flex' }}><SlidersIcon size={18} /></span>
-          <h2 className="text-base font-semibold" style={{ color: 'var(--ink)' }}>Persona rozmowy</h2>
+          <h2 className="text-base font-semibold" style={{ color: 'var(--ink)' }}>{t('persona.title')}</h2>
         </div>
         <p className="text-xs mb-3" style={{ color: 'var(--ink-soft)' }}>
-          Dodatkowe instrukcje, jak model ma się zachowywać w <strong style={{color:'var(--accent)'}}>tej</strong> rozmowie.
-          Dotyczy tylko jej. Zostaw puste, by wrócić do domyślnego zachowania.
+          {t('persona.introBefore')} <strong style={{color:'var(--accent)'}}>{t('persona.introThis')}</strong> {t('persona.introAfter')}
         </p>
 
         <div className="flex flex-wrap gap-1.5 mb-3">
-          {PRESETS.map(p => (
+          {presets.map(p => (
             <button
               key={p.label}
               onClick={() => setText(p.text)}
@@ -65,7 +62,7 @@ export function PersonaPanel({ value, onSave, onClose }: PersonaPanelProps) {
           onChange={e => setText(e.target.value)}
           autoFocus
           rows={5}
-          placeholder="Np. Jesteś sarkastycznym ekspertem od historii, który odpowiada zwięźle i z humorem…"
+          placeholder={t('persona.placeholder')}
           className="w-full rounded-lg px-3 py-2 text-sm resize-none outline-none"
           style={{
             background: 'var(--surface)', border: '1px solid var(--border-strong)',
@@ -79,18 +76,18 @@ export function PersonaPanel({ value, onSave, onClose }: PersonaPanelProps) {
             className="text-xs px-2 py-1"
             style={{ color: 'var(--ink-faint)' }}
           >
-            Wyczyść
+            {t('common.clear')}
           </button>
           <div className="flex gap-2">
             <button onClick={onClose} className="text-sm px-3 py-1.5 rounded-lg" style={{ color: 'var(--ink-soft)' }}>
-              Anuluj
+              {t('common.cancel')}
             </button>
             <button
               onClick={() => onSave(text)}
               className="text-sm px-4 py-1.5 rounded-lg font-semibold"
               style={{ background: 'var(--accent)', color: '#fff' }}
             >
-              Zapisz
+              {t('common.save')}
             </button>
           </div>
         </div>

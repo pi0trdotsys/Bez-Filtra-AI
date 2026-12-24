@@ -1,4 +1,5 @@
 import type { Message } from '@/types/chat'
+import { locale, t } from './i18n'
 
 export interface Conversation {
   id: string
@@ -14,11 +15,17 @@ export interface Conversation {
 const KEY = 'ai-chat-conversations'
 const ACTIVE_KEY = 'ai-chat-active'
 
+// Tytuł rozmowy, której nikt jeszcze nie nazwał. To wartość zapisana w przeglądarkach
+// użytkowników, więc jest taka sama w każdym języku - tłumaczy ją dopiero displayTitle().
+export const UNTITLED = 'Nowa rozmowa'
+
+export const displayTitle = (title: string): string => (title === UNTITLED ? t('chat.new') : title)
+
 export const newId = () => Math.random().toString(36).slice(2)
 
 export function emptyConversation(): Conversation {
   const now = Date.now()
-  return { id: newId(), title: 'Nowa rozmowa', createdAt: now, updatedAt: now, messages: [] }
+  return { id: newId(), title: UNTITLED, createdAt: now, updatedAt: now, messages: [] }
 }
 
 // Migracja starego formatu (pole `date` zamiast createdAt/updatedAt)
@@ -26,7 +33,7 @@ function normalize(c: Partial<Conversation> & { date?: string }): Conversation {
   const now = Date.now()
   return {
     id: c.id ?? newId(),
-    title: c.title ?? 'Nowa rozmowa',
+    title: c.title ?? UNTITLED,
     createdAt: c.createdAt ?? now,
     updatedAt: c.updatedAt ?? c.createdAt ?? now,
     messages: c.messages ?? [],
@@ -65,7 +72,7 @@ export function saveConversations(conversations: Conversation[], activeId: strin
 // Tytuł z pierwszego pytania użytkownika
 export function deriveTitle(messages: Message[]): string {
   const first = messages.find(m => m.role === 'user')?.content.trim()
-  if (!first) return 'Nowa rozmowa'
+  if (!first) return UNTITLED
   const oneLine = first.replace(/\s+/g, ' ')
   return oneLine.length > 38 ? oneLine.slice(0, 38) + '…' : oneLine
 }
@@ -78,17 +85,17 @@ export function dateGroup(ts: number): string {
   const dayMs = 86400000
   const diffDays = Math.round((startOf(today) - startOf(d)) / dayMs)
 
-  if (diffDays <= 0) return 'Dziś'
-  if (diffDays === 1) return 'Wczoraj'
-  if (diffDays < 7) return 'W tym tygodniu'
-  if (diffDays < 30) return 'W tym miesiącu'
-  return d.toLocaleDateString('pl-PL', { month: 'long', year: 'numeric' })
+  if (diffDays <= 0) return t('date.today')
+  if (diffDays === 1) return t('date.yesterday')
+  if (diffDays < 7) return t('date.week')
+  if (diffDays < 30) return t('date.month')
+  return d.toLocaleDateString(locale(), { month: 'long', year: 'numeric' })
 }
 
 export function conversationToMarkdown(conv: Conversation): string {
-  const lines = [`# ${conv.title}`, '']
+  const lines = [`# ${displayTitle(conv.title)}`, '']
   for (const m of conv.messages) {
-    lines.push(`## ${m.role === 'user' ? 'Ty' : 'Asystent'}`, '', m.content, '')
+    lines.push(`## ${m.role === 'user' ? t('export.user') : t('export.assistant')}`, '', m.content, '')
   }
   return lines.join('\n')
 }
@@ -98,7 +105,7 @@ export function downloadConversation(conv: Conversation) {
   const url = URL.createObjectURL(blob)
   const a = document.createElement('a')
   a.href = url
-  a.download = ((conv.title || 'rozmowa').split('/').join('-').slice(0, 40) || 'rozmowa') + '.md'
+  a.download = ((displayTitle(conv.title) || t('export.file')).split('/').join('-').slice(0, 40) || t('export.file')) + '.md'
   a.click()
   URL.revokeObjectURL(url)
 }

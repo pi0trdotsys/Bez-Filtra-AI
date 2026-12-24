@@ -19,17 +19,18 @@ Bez Filtra ("No Filter" in Polish) is a chat for language models that run on you
 Think of a private ChatGPT with no refusals, no taboo topics, no account at an outside company and no fee for every token.
 The server does keep a copy of every conversation, together with the IP address: see [Privacy](#privacy).
 
-The interface is in Polish, and the app tells the models to always answer in Polish.
+The interface is in English and Polish. It follows your browser, and you can switch it at any time. The app also tells the models to answer in
+the language you picked.
 
 ## Screenshots
 
 | Light theme | Dark theme | Choosing a model |
 |:---:|:---:|:---:|
-| <img src="docs/screenshot-chat.png" width="280" alt="Chat in the light theme: an answer with a table and statistics, the list of conversations on the side"> | <img src="docs/screenshot-chat-dark.png" width="280" alt="Chat in the dark theme: an answer with a coloured block of Python code"> | <img src="docs/screenshot-model-picker.png" width="280" alt="List of models opened over the chat, each with a short description"> |
+| <img src="docs/screenshots/en/chat.png" width="280" alt="Chat in the light theme: an answer with a table and statistics, the list of conversations on the side"> | <img src="docs/screenshots/en/chat-dark.png" width="280" alt="Chat in the dark theme: an answer with a coloured block of Python code"> | <img src="docs/screenshots/en/model-picker.png" width="280" alt="List of models opened over the chat, each with a short description"> |
 
 | Sign-in on a phone | Status page on a phone |
 |:---:|:---:|
-| <img src="docs/screenshot-login.png" width="180" alt="Sign-in screen with one password field"> | <img src="docs/screenshot-status.png" width="180" alt="Status page: the service works, the model is loaded, below them load, memory and processor cores"> |
+| <img src="docs/screenshots/en/login.png" width="180" alt="Sign-in screen with one password field"> | <img src="docs/screenshots/en/status.png" width="180" alt="Status page: the service works, the model is loaded, below them load, memory and processor cores"> |
 
 ## Features
 
@@ -42,6 +43,7 @@ The interface is in Polish, and the app tells the models to always answer in Pol
 - **Conversations in order**: history in the browser, pinned chats, export to Markdown and a persona (your own instructions) for each chat.
 - **Readable answers**: tables, lists and coloured code, with the reasoning of Qwen 3 and DeepSeek R1 folded into a separate block.
 - **Live statistics**: tokens, speed, and an estimate of the energy and water used, under every answer.
+- **English and Polish**: the whole app, its error messages and the instructions for the model; saved chats and personas stay as you wrote them.
 - **At home on a phone**: installs like an app, has a light, dark and automatic theme, and tells you when an answer is ready.
 
 ## Getting started
@@ -259,7 +261,7 @@ cd ../frontend && npm ci && npm test
 on every pull request.
 
 - `backend/`: the API, sign-in, the connection to Ollama and the log in Postgres.
-- `frontend/`: the chat, the admin panel and the status page.
+- `frontend/`: the chat, the admin panel and the status page. The texts are in `src/lib/messages.ts`; the server has its own in `backend/src/i18n.ts`.
 - `maintenance/`: the page shown during an update.
 - `redirect/`: a page for the old server that sends visitors to the new address.
 
@@ -267,8 +269,8 @@ Configuration, deployment and performance tuning are described in [DEVELOPMENT.m
 
 ## Project status
 
-Active: the author's own copy runs at [bezfiltra.beer](https://bezfiltra.beer) and needs a password. Known limits: Polish is the only
-language, everyone shares one password, and recording conversations cannot be switched off.
+Active: the author's own copy runs at [bezfiltra.beer](https://bezfiltra.beer) and needs a password. Known limits: everyone shares
+one password, and recording conversations cannot be switched off.
 
 ## License
 

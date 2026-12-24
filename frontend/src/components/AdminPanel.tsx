@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { motion } from 'framer-motion'
 import { LockIcon, XIcon } from './Icons'
 import { formatEnergy } from '@/lib/format'
+import { formatNumber, plural, t } from '@/lib/i18n'
 import {
   adminLogin, hasAdminSession, clearAdminSession,
   fetchAdminConversations, fetchAdminStats,
@@ -9,6 +10,9 @@ import {
 } from '@/lib/admin'
 
 const PAGE_SIZE = 25
+
+// Taki wpis zapisuje serwer w bazie, gdy ktoś zatrzyma odpowiedź. Wartość zostaje, tłumaczymy ją przy wyświetlaniu.
+const STOPPED_BY_USER = 'przerwano przez klienta'
 
 export function AdminPanel({ onClose }: { onClose: () => void }) {
   const [authed, setAuthed] = useState(hasAdminSession())
@@ -25,7 +29,7 @@ export function AdminPanel({ onClose }: { onClose: () => void }) {
       await adminLogin(pin)
       setAuthed(true)
     } catch (err) {
-      setPinError(err instanceof Error ? err.message : 'Błąd')
+      setPinError(err instanceof Error ? err.message : t('error.generic'))
     } finally {
       setLoading(false)
     }
@@ -59,9 +63,9 @@ export function AdminPanel({ onClose }: { onClose: () => void }) {
         {!authed ? (
           <form onSubmit={handlePinSubmit} className="p-6 flex flex-col gap-4">
             <div>
-              <p className="text-sm font-semibold flex items-center gap-1.5" style={{ color: 'var(--ink)' }}><LockIcon size={14} /> Panel statystyk</p>
+              <p className="text-sm font-semibold flex items-center gap-1.5" style={{ color: 'var(--ink)' }}><LockIcon size={14} /> {t('admin.title')}</p>
               <p className="text-xs mt-1" style={{ color: 'var(--ink-soft)' }}>
-                Podaj PIN, żeby zobaczyć wszystkie rozmowy i statystyki.
+                {t('admin.intro')}
               </p>
             </div>
             <input
@@ -69,7 +73,7 @@ export function AdminPanel({ onClose }: { onClose: () => void }) {
               inputMode="numeric"
               value={pin}
               onChange={e => setPin(e.target.value)}
-              placeholder="PIN"
+              placeholder={t('admin.pin')}
               autoFocus
               className="w-full rounded-lg px-4 py-3 text-sm outline-none"
               style={{ background: 'var(--surface-2)', border: '1px solid var(--border-strong)', color: 'var(--ink)' }}
@@ -77,7 +81,7 @@ export function AdminPanel({ onClose }: { onClose: () => void }) {
             {pinError && <p className="text-xs" style={{ color: '#C0392B' }}>{pinError}</p>}
             <div className="flex gap-2 justify-end">
               <button type="button" onClick={onClose} className="text-sm px-3 py-1.5 rounded-lg" style={{ color: 'var(--ink-soft)' }}>
-                Anuluj
+                {t('common.cancel')}
               </button>
               <button
                 type="submit"
@@ -85,7 +89,7 @@ export function AdminPanel({ onClose }: { onClose: () => void }) {
                 className="text-sm px-4 py-1.5 rounded-lg font-semibold disabled:opacity-40"
                 style={{ background: 'var(--accent)', color: '#fff' }}
               >
-                {loading ? 'Sprawdzam…' : 'Wejdź'}
+                {loading ? t('admin.checking') : t('admin.enter')}
               </button>
             </div>
           </form>
@@ -93,12 +97,12 @@ export function AdminPanel({ onClose }: { onClose: () => void }) {
           <>
             <div className="flex items-center justify-between px-5 py-3 flex-shrink-0" style={{ borderBottom: '1px solid var(--border)' }}>
               <div className="flex items-center gap-1">
-                <TabButton active={tab === 'stats'} onClick={() => setTab('stats')}>📊 Statystyki</TabButton>
-                <TabButton active={tab === 'logs'} onClick={() => setTab('logs')}>💬 Rozmowy</TabButton>
+                <TabButton active={tab === 'stats'} onClick={() => setTab('stats')}>{t('admin.tabStats')}</TabButton>
+                <TabButton active={tab === 'logs'} onClick={() => setTab('logs')}>{t('admin.tabChats')}</TabButton>
               </div>
               <div className="flex items-center gap-4">
-                <button onClick={handleLock} className="text-xs flex items-center gap-1" style={{ color: 'var(--ink-faint)' }}><LockIcon size={13} /> Zablokuj</button>
-                <button onClick={onClose} className="text-xs flex items-center gap-1" style={{ color: 'var(--ink-faint)' }}><XIcon size={14} /></button>
+                <button onClick={handleLock} className="text-xs flex items-center gap-1" style={{ color: 'var(--ink-faint)' }}><LockIcon size={13} /> {t('admin.lock')}</button>
+                <button onClick={onClose} aria-label={t('common.close')} className="text-xs flex items-center gap-1" style={{ color: 'var(--ink-faint)' }}><XIcon size={14} /></button>
               </div>
             </div>
             <div className="flex-1 overflow-y-auto p-5">
@@ -143,30 +147,30 @@ function StatsTab() {
   const [metric, setMetric] = useState<'count' | 'tokens' | 'energy' | 'water'>('count')
 
   useEffect(() => {
-    fetchAdminStats().then(setStats).catch(err => setError(err instanceof Error ? err.message : 'Błąd'))
+    fetchAdminStats().then(setStats).catch(err => setError(err instanceof Error ? err.message : t('error.generic')))
   }, [])
 
   if (error) return <p className="text-sm" style={{ color: '#C0392B' }}>{error}</p>
-  if (!stats) return <p className="text-sm" style={{ color: 'var(--ink-soft)' }}>Ładowanie…</p>
+  if (!stats) return <p className="text-sm" style={{ color: 'var(--ink-soft)' }}>{t('admin.loading')}</p>
 
   const { totals, perModel } = stats
   return (
     <div className="flex flex-col gap-5">
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <StatCard label="Rozmowy" value={totals.conversations.toLocaleString('pl-PL')} />
-        <StatCard label="Tokeny" value={(totals.promptTok + totals.genTok).toLocaleString('pl-PL')} />
-        <StatCard label="Energia" value={formatEnergy(totals.energyKWh)} />
-        <StatCard label="Woda" value={`${(totals.waterL * 1000).toFixed(0)} ml`} />
+        <StatCard label={t('admin.chats')} value={formatNumber(totals.conversations)} />
+        <StatCard label={t('admin.tokens')} value={formatNumber(totals.promptTok + totals.genTok)} />
+        <StatCard label={t('admin.energy')} value={formatEnergy(totals.energyKWh)} />
+        <StatCard label={t('admin.water')} value={`${(totals.waterL * 1000).toFixed(0)} ml`} />
       </div>
 
       <div>
-        <p className="text-xs mb-2" style={{ color: 'var(--ink-soft)' }}>Per model</p>
+        <p className="text-xs mb-2" style={{ color: 'var(--ink-soft)' }}>{t('admin.perModel')}</p>
         <div className="overflow-x-auto rounded-lg" style={{ border: '1px solid var(--border)' }}>
           <table className="w-full text-xs" style={{ borderCollapse: 'collapse' }}>
             <thead>
               <tr style={{ background: 'var(--surface-2)' }}>
-                {['Model', 'Rozmowy', 'Śr. tok/s', 'Tokeny', 'Energia'].map(h => (
-                  <th key={h} className="text-left px-3 py-2" style={{ color: 'var(--ink-faint)', fontWeight: 600 }}>{h}</th>
+                {(['model', 'chats', 'avgSpeed', 'tokens', 'energy'] as const).map(h => (
+                  <th key={h} className="text-left px-3 py-2" style={{ color: 'var(--ink-faint)', fontWeight: 600 }}>{t(`admin.${h}`)}</th>
                 ))}
               </tr>
             </thead>
@@ -176,12 +180,12 @@ function StatsTab() {
                   <td className="px-3 py-2" style={{ color: 'var(--ink)' }}>{m.model}</td>
                   <td className="px-3 py-2" style={{ color: 'var(--ink-soft)' }}>{m.count}</td>
                   <td className="px-3 py-2" style={{ color: 'var(--ink-soft)' }}>{m.avgTps ?? '–'}</td>
-                  <td className="px-3 py-2" style={{ color: 'var(--ink-soft)' }}>{m.totalTokens.toLocaleString('pl-PL')}</td>
+                  <td className="px-3 py-2" style={{ color: 'var(--ink-soft)' }}>{formatNumber(m.totalTokens)}</td>
                   <td className="px-3 py-2" style={{ color: 'var(--ink-soft)' }}>{formatEnergy(m.energyKWh)}</td>
                 </tr>
               ))}
               {perModel.length === 0 && (
-                <tr><td colSpan={5} className="px-3 py-4 text-center" style={{ color: 'var(--ink-faint)' }}>Brak danych</td></tr>
+                <tr><td colSpan={5} className="px-3 py-4 text-center" style={{ color: 'var(--ink-faint)' }}>{t('admin.noData')}</td></tr>
               )}
             </tbody>
           </table>
@@ -191,13 +195,13 @@ function StatsTab() {
       {stats.daily.length > 0 && (
         <div>
           <div className="flex items-center justify-between mb-2">
-            <p className="text-xs" style={{ color: 'var(--ink-soft)' }}>Ostatnie 14 dni</p>
+            <p className="text-xs" style={{ color: 'var(--ink-soft)' }}>{t('admin.last14Days')}</p>
             <div className="flex gap-1">
               {(['count', 'tokens', 'energy', 'water'] as const).map(k => (
                 <button key={k} onClick={() => setMetric(k)}
                   className="text-[10px] px-2 py-0.5 rounded-md"
                   style={{ background: metric === k ? 'var(--accent-soft)' : 'transparent', color: metric === k ? 'var(--ink)' : 'var(--ink-faint)' }}>
-                  {k === 'count' ? 'Rozmowy' : k === 'tokens' ? 'Tokeny' : k === 'energy' ? 'Energia' : 'Woda'}
+                  {t(k === 'count' ? 'admin.chats' : `admin.${k}`)}
                 </button>
               ))}
             </div>
@@ -218,7 +222,7 @@ function StatsTab() {
               }
               const val = valueOf(metric)
               const max = Math.max(...stats.daily.map(maxOf), 1)
-              const label = metric === 'energy' ? formatEnergy(d.energyKWh ?? 0) : metric === 'water' ? `${((d.waterL ?? 0) * 1000).toFixed(0)} ml` : metric === 'tokens' ? `${(d.tokens ?? 0).toLocaleString('pl-PL')} tok` : `${d.count ?? 0} rozm.`
+              const label = metric === 'energy' ? formatEnergy(d.energyKWh ?? 0) : metric === 'water' ? `${((d.waterL ?? 0) * 1000).toFixed(0)} ml` : metric === 'tokens' ? `${formatNumber(d.tokens ?? 0)} tok` : t('admin.chatsShort', { n: d.count ?? 0 })
               return (
                 <div key={d.date} className="flex-1 flex flex-col items-center justify-end gap-1" title={`${d.date}: ${label}`}>
                   <div
@@ -248,7 +252,7 @@ function LogsTab() {
   useEffect(() => {
     fetchAdminConversations({ limit: PAGE_SIZE, offset: page * PAGE_SIZE, q: q || undefined })
       .then(d => { setRows(d.rows); setTotal(d.total) })
-      .catch(err => setError(err instanceof Error ? err.message : 'Błąd'))
+      .catch(err => setError(err instanceof Error ? err.message : t('error.generic')))
   }, [page, q])
 
   const search = () => { setPage(0); setQ(qDraft.trim()) }
@@ -260,17 +264,17 @@ function LogsTab() {
           value={qDraft}
           onChange={e => setQDraft(e.target.value)}
           onKeyDown={e => { if (e.key === 'Enter') search() }}
-          placeholder="Szukaj w pytaniach/odpowiedziach…"
+          placeholder={t('admin.searchPlaceholder')}
           className="flex-1 rounded-lg px-3 py-2 text-xs outline-none"
           style={{ background: 'var(--surface-2)', border: '1px solid var(--border-strong)', color: 'var(--ink)' }}
         />
         <button onClick={search} className="text-xs px-3 py-2 rounded-lg" style={{ background: 'var(--accent-soft)', color: 'var(--accent-ink)' }}>
-          Szukaj
+          {t('common.search')}
         </button>
       </div>
 
       {error && <p className="text-sm" style={{ color: '#C0392B' }}>{error}</p>}
-      <p style={{ fontSize: 11, color: 'var(--ink-faint)' }}>{total.toLocaleString('pl-PL')} rozmów</p>
+      <p style={{ fontSize: 11, color: 'var(--ink-faint)' }}>{plural('chats', total, formatNumber(total))}</p>
 
       <div className="flex flex-col gap-1.5">
         {rows.map(r => {
@@ -291,11 +295,11 @@ function LogsTab() {
               </button>
               {expanded && (
                 <div className="px-3 py-3" style={{ borderTop: '1px solid var(--border)' }}>
-                  <p style={{ fontSize: 11, color: 'var(--ink-faint)', marginBottom: 4 }}>Pytanie</p>
+                  <p style={{ fontSize: 11, color: 'var(--ink-faint)', marginBottom: 4 }}>{t('admin.question')}</p>
                   <p className="whitespace-pre-wrap" style={{ fontSize: 12, color: 'var(--ink)', marginBottom: 10 }}>{r.question}</p>
-                  <p style={{ fontSize: 11, color: 'var(--ink-faint)', marginBottom: 4 }}>Odpowiedź</p>
+                  <p style={{ fontSize: 11, color: 'var(--ink-faint)', marginBottom: 4 }}>{t('admin.answer')}</p>
                   <p className="whitespace-pre-wrap" style={{ fontSize: 12, color: 'var(--ink)' }}>
-                    {r.answer || (r.error ? `[BŁĄD: ${r.error}]` : '(brak)')}
+                    {r.answer || (r.error ? t('admin.errorTag', { error: r.error === STOPPED_BY_USER ? t('admin.stoppedByUser') : r.error }) : t('admin.noAnswer'))}
                   </p>
                   {r.tps != null && (
                     <p className="mt-3" style={{ fontSize: 10, color: 'var(--ink-faint)', fontFamily: 'ui-monospace,monospace' }}>
@@ -310,18 +314,18 @@ function LogsTab() {
           )
         })}
         {rows.length === 0 && !error && (
-          <p className="text-xs text-center py-6" style={{ color: 'var(--ink-faint)' }}>Brak wyników</p>
+          <p className="text-xs text-center py-6" style={{ color: 'var(--ink-faint)' }}>{t('common.noResults')}</p>
         )}
       </div>
 
       {maxPage > 0 && (
         <div className="flex items-center justify-center gap-3 mt-1">
           <button disabled={page === 0} onClick={() => setPage(p => p - 1)} className="text-xs px-2 py-1 disabled:opacity-30" style={{ color: 'var(--ink-soft)' }}>
-            ← Poprzednia
+            {t('admin.previous')}
           </button>
           <span style={{ fontSize: 11, color: 'var(--ink-faint)' }}>{page + 1} / {maxPage + 1}</span>
           <button disabled={page >= maxPage} onClick={() => setPage(p => p + 1)} className="text-xs px-2 py-1 disabled:opacity-30" style={{ color: 'var(--ink-soft)' }}>
-            Następna →
+            {t('admin.next')}
           </button>
         </div>
       )}

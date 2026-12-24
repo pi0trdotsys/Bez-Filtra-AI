@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pl">
+<html lang="en">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -24,23 +24,36 @@
     .dot { width:8px; height:8px; border-radius:50%; display:inline-block; margin-right:6px; }
     .dot.on { background:#22c55e; } .dot.off { background:#ef4444; }
     .foot { margin-top:18px; color:var(--faint); font-size:0.72rem; text-align:center; }
+    html[lang="pl"] [data-lang="en"], html[lang="en"] [data-lang="pl"] { display: none; }
   </style>
+  <script>
+    // Ten sam wybór języka co w aplikacji (src/lib/i18n.ts); bez niego język przeglądarki.
+    var lang = null
+    try { lang = localStorage.getItem('bf-lang') } catch (e) {}
+    if (lang !== 'pl' && lang !== 'en') lang = /^pl\b/i.test(navigator.language) ? 'pl' : 'en'
+    document.documentElement.lang = lang
+  </script>
 </head>
 <body>
   <div class="card">
     <div class="mark"><i></i></div>
     <h1>Bez Filtra</h1>
-    <div class="sub">Status serwisu</div>
-    <div class="row"><span class="k">Usługa</span><span class="v"><span id="dot" class="dot off"></span><span id="status">…</span></span></div>
+    <div class="sub"><span data-lang="pl">Status serwisu</span><span data-lang="en">Service status</span></div>
+    <div class="row"><span class="k"><span data-lang="pl">Usługa</span><span data-lang="en">Service</span></span><span class="v"><span id="dot" class="dot off"></span><span id="status">…</span></span></div>
     <div class="row"><span class="k">Model</span><span class="v" id="model">…</span></div>
-    <div class="row"><span class="k">Model załadowany</span><span class="v" id="loaded">…</span></div>
+    <div class="row"><span class="k"><span data-lang="pl">Model załadowany</span><span data-lang="en">Model loaded</span></span><span class="v" id="loaded">…</span></div>
     <div class="row"><span class="k">Uptime</span><span class="v" id="uptime">…</span></div>
-    <div class="row"><span class="k">Obciążenie 1/5/15</span><span class="v" id="load">…</span></div>
+    <div class="row"><span class="k"><span data-lang="pl">Obciążenie 1/5/15</span><span data-lang="en">Load 1/5/15</span></span><span class="v" id="load">…</span></div>
     <div class="row"><span class="k">RAM</span><span class="v" id="mem">…</span></div>
-    <div class="row"><span class="k">Rdzenie CPU</span><span class="v" id="cores">…</span></div>
+    <div class="row"><span class="k"><span data-lang="pl">Rdzenie CPU</span><span data-lang="en">CPU cores</span></span><span class="v" id="cores">…</span></div>
     <div class="foot" id="updated">…</div>
   </div>
   <script>
+    var TEXT = {
+      pl: { up: 'działa', degraded: 'degradowana', yes: 'tak', no: 'nie', used: 'użyte', updated: 'aktualizacja', offline: 'brak połączenia' },
+      en: { up: 'running', degraded: 'degraded', yes: 'yes', no: 'no', used: 'used', updated: 'updated', offline: 'no connection' }
+    }[lang]
+    var LOCALE = navigator.language.toLowerCase().indexOf(lang) === 0 ? navigator.language : lang === 'pl' ? 'pl-PL' : 'en-GB'
     var fmtUptime = function (s) { var d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60); return (d ? d + 'd ' : '') + h + 'h ' + m + 'm' }
     var fmtGB = function (b) { return (b / 1073741824).toFixed(1) + ' GB' }
     function refresh() {
@@ -50,20 +63,20 @@
           var ok = d.ollama === 'up'
           document.getElementById('dot').className = 'dot ' + (ok ? 'on' : 'off')
           var st = document.getElementById('status')
-          st.textContent = ok ? 'działa' : 'degradowana'
+          st.textContent = ok ? TEXT.up : TEXT.degraded
           st.className = ok ? 'ok' : 'bad'
           document.getElementById('model').textContent = d.model || '—'
-          document.getElementById('loaded').textContent = d.modelLoaded ? 'tak' : 'nie'
+          document.getElementById('loaded').textContent = d.modelLoaded ? TEXT.yes : TEXT.no
           document.getElementById('uptime').textContent = fmtUptime(d.system && d.system.uptime || 0)
           var l = (d.system && d.system.load) || []
           document.getElementById('load').textContent = l.map(function (x) { return x.toFixed(1) }).join(' / ')
-          document.getElementById('mem').textContent = d.system ? fmtGB(d.system.mem.total) + ' (użyte ' + d.system.mem.usedPct + '%)' : '—'
+          document.getElementById('mem').textContent = d.system ? fmtGB(d.system.mem.total) + ' (' + TEXT.used + ' ' + d.system.mem.usedPct + '%)' : '—'
           document.getElementById('cores').textContent = (d.system && d.system.cores) || '—'
-          document.getElementById('updated').textContent = 'aktualizacja: ' + new Date().toLocaleTimeString('pl-PL')
+          document.getElementById('updated').textContent = TEXT.updated + ': ' + new Date().toLocaleTimeString(LOCALE)
         })
         .catch(function () {
           document.getElementById('dot').className = 'dot off'
-          document.getElementById('status').textContent = 'brak połączenia'
+          document.getElementById('status').textContent = TEXT.offline
           document.getElementById('status').className = 'bad'
         })
     }

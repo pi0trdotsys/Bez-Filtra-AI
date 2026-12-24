@@ -8,6 +8,7 @@ import {
   CopyIcon, RefreshIcon, EditIcon, CheckIcon, ModelIcon,
 } from './Icons'
 import { formatEnergy } from '@/lib/format'
+import { formatNumber, locale, t } from '@/lib/i18n'
 
 interface MessageBubbleProps {
   message: Message
@@ -21,7 +22,7 @@ interface MessageBubbleProps {
 }
 
 const fmtTime = (ts: number) =>
-  new Date(ts).toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit' })
+  new Date(ts).toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit' })
 
 function IconButton({ onClick, label, children }: { onClick: () => void; label: string; children: React.ReactNode }) {
   return (
@@ -46,7 +47,7 @@ function ThinkingBlock({ text, live }: { text: string; live: boolean }) {
   return (
     <div className="thinking">
       <button type="button" className="thinking-toggle" onClick={() => setOpen(o => !o)}>
-        <span className="thinking-caret">{show ? '▾' : '▸'}</span> rozumowanie
+        <span className="thinking-caret">{show ? '▾' : '▸'}</span> {t('message.reasoning')}
       </button>
       {show && <div className="thinking-body">{text}</div>}
     </div>
@@ -121,14 +122,14 @@ export function MessageBubble({ message, isStreaming, isLast, onRegenerate, onRe
               />
               <div className="flex gap-2 justify-end">
                 <button onClick={() => setEditing(false)} className="text-xs px-2 py-1 rounded-md" style={{ color: 'var(--ink-soft)' }}>
-                  Anuluj
+                  {t('common.cancel')}
                 </button>
                 <button
                   onClick={saveEdit}
                   className="text-xs px-2.5 py-1 rounded-md"
                   style={{ background: 'var(--accent)', color: '#fff' }}
                 >
-                  Zapisz i wyślij
+                  {t('message.saveAndSend')}
                 </button>
               </div>
             </div>
@@ -156,20 +157,20 @@ export function MessageBubble({ message, isStreaming, isLast, onRegenerate, onRe
                 const s = message.stats
                 const interrupted = (s as any).interrupted === true
                 const parts: { icon: ReactNode; value: string; title: string }[] = [
-                  { icon: <ChartIcon size={11} />, value: `${s.promptTok} → ${s.genTok} tok`, title: 'tokeny wejściowe → wygenerowane' },
-                  { icon: <BoltGlyph size={10} />, value: `${s.tps.toString().replace('.', ',')} tok/s`, title: 'prędkość generowania' },
+                  { icon: <ChartIcon size={11} />, value: `${s.promptTok} → ${s.genTok} tok`, title: t('stats.tokens') },
+                  { icon: <BoltGlyph size={10} />, value: `${formatNumber(s.tps)} tok/s`, title: t('stats.speed') },
                 ]
                 if (s.responseTimeMs != null)
-                  parts.push({ icon: <ClockIcon size={11} />, value: `${(s.responseTimeMs / 1000).toFixed(1)} s`, title: 'czas odpowiedzi' })
+                  parts.push({ icon: <ClockIcon size={11} />, value: `${(s.responseTimeMs / 1000).toFixed(1)} s`, title: t('stats.time') })
                 if (s.energyKWh != null)
-                  parts.push({ icon: <BatteryIcon size={11} />, value: formatEnergy(s.energyKWh), title: 'zużycie energii' })
+                  parts.push({ icon: <BatteryIcon size={11} />, value: formatEnergy(s.energyKWh), title: t('stats.energy') })
                 if (s.waterL != null)
-                  parts.push({ icon: <DropletIcon size={11} />, value: `${(s.waterL * 1000).toFixed(1)} ml`, title: 'zużycie wody (chłodzenie)' })
+                  parts.push({ icon: <DropletIcon size={11} />, value: `${(s.waterL * 1000).toFixed(1)} ml`, title: t('stats.water') })
                 return (
                   <div className="mt-2 pt-1.5 flex flex-wrap gap-x-3 gap-y-1 items-center" style={{ borderTop: '1px solid var(--border)' }}>
                     {interrupted && (
                       <span style={{ fontSize: 10, color: '#C0392B', letterSpacing: '0.04em' }}>
-                        przerwano
+                        {t('message.interrupted')}
                       </span>
                     )}
                     {parts.map((p, i) => (
@@ -197,16 +198,16 @@ export function MessageBubble({ message, isStreaming, isLast, onRegenerate, onRe
           >
             <span style={{ fontSize: 10, color: 'var(--ink-faint)' }}>{fmtTime(message.createdAt)}</span>
             {!isUser && message.content && (
-              <IconButton onClick={copy} label={copied ? 'Skopiowano' : 'Kopiuj odpowiedź'}>
-                {copied ? <><CheckIcon size={11} /> skopiowano</> : <><CopyIcon size={11} /> kopiuj</>}
+              <IconButton onClick={copy} label={copied ? t('message.copied') : t('message.copyAnswer')}>
+                {copied ? <><CheckIcon size={11} /> {t('message.copiedShort')}</> : <><CopyIcon size={11} /> {t('message.copyShort')}</>}
               </IconButton>
             )}
             {!isUser && isLast && onRegenerate && (
-              <IconButton onClick={onRegenerate} label="Wygeneruj odpowiedź od nowa"><RefreshIcon size={11} /> ponów</IconButton>
+              <IconButton onClick={onRegenerate} label={t('message.regenerate')}><RefreshIcon size={11} /> {t('message.regenerateShort')}</IconButton>
             )}
             {!isUser && isLast && onRegenerateWithModel && models && models.length > 1 && (
               <details className="regen-models">
-                <summary title="Regeneruj innym modelem"><ModelIcon name="bot" size={11} /></summary>
+                <summary title={t('message.regenerateWith')}><ModelIcon name="bot" size={11} /></summary>
                 <div className="regen-list">
                   {models.map(m => (
                     <button key={m.name} type="button" onClick={() => onRegenerateWithModel(m.name)}>{m.label}</button>
@@ -215,7 +216,7 @@ export function MessageBubble({ message, isStreaming, isLast, onRegenerate, onRe
               </details>
             )}
             {isUser && onEdit && (
-              <IconButton onClick={startEdit} label="Edytuj i wyślij ponownie"><EditIcon size={11} /> edytuj</IconButton>
+              <IconButton onClick={startEdit} label={t('message.edit')}><EditIcon size={11} /> {t('message.editShort')}</IconButton>
             )}
           </div>
         )}

@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="pl">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta http-equiv="refresh" content="8" />
-  <title>Bez Filtra · trwa aktualizacja</title>
+  <title>Bez Filtra · updating</title>
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
     html, body { height: 100%; }
@@ -40,7 +40,18 @@
     }
     @keyframes slide { 0% { left: -40%; } 100% { left: 100%; } }
     .hint { margin-top: 18px; font-size: 12px; color: #948A7C; }
+    html[lang="pl"] [data-lang="en"], html[lang="en"] [data-lang="pl"] { display: none; }
   </style>
+  <script>
+    // Ta strona zastępuje aplikację pod tym samym adresem, więc widzi jej zapisany wybór języka (frontend/src/lib/i18n.ts).
+    (function () {
+      var lang = null
+      try { lang = localStorage.getItem('bf-lang') } catch (e) {}
+      if (lang !== 'pl' && lang !== 'en') lang = /^pl\b/i.test(navigator.language) ? 'pl' : 'en'
+      document.documentElement.lang = lang
+      if (lang === 'pl') document.title = 'Bez Filtra · trwa aktualizacja'
+    })()
+  </script>
 </head>
 <body>
   <div class="card">
@@ -49,15 +60,19 @@
       <path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1L7 17M17 7l2.1-2.1" />
     </svg>
 
-    <div class="badge">503 · usługa chwilowo niedostępna</div>
-    <h1>Trwa aktualizacja</h1>
-    <p>
+    <div class="badge"><span data-lang="pl">503 · usługa chwilowo niedostępna</span><span data-lang="en">503 · service temporarily unavailable</span></div>
+    <h1><span data-lang="pl">Trwa aktualizacja</span><span data-lang="en">Update in progress</span></h1>
+    <p data-lang="pl">
       <span class="wordmark">Bez Filtra</span> właśnie się dopieszcza.<br/>
       Wracamy za moment - ta strona odświeży się sama.
     </p>
+    <p data-lang="en">
+      <span class="wordmark">Bez Filtra</span> is getting a little polish.<br/>
+      We'll be right back - this page refreshes itself.
+    </p>
 
     <div class="bar"></div>
-    <div class="hint">automatyczne odświeżanie co kilka sekund…</div>
+    <div class="hint"><span data-lang="pl">automatyczne odświeżanie co kilka sekund…</span><span data-lang="en">refreshing every few seconds…</span></div>
   </div>
 </body>
 </html>

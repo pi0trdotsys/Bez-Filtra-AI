@@ -3,6 +3,8 @@
 // bycia zalogowanym normalnie (adminLogin wysyła zwykły token), ale sam
 // podgląd rozmów/staty leci już wyłącznie na tokenie admina.
 
+import { langHeader, t } from './i18n'
+
 const getToken = () => localStorage.getItem('token')
 const ADMIN_TOKEN_KEY = 'admin-token'
 
@@ -39,12 +41,12 @@ export function clearAdminSession() {
 export async function adminLogin(pin: string): Promise<void> {
   const res = await fetch('/api/admin/login', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${getToken()}` },
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${getToken()}`, ...langHeader() },
     body: JSON.stringify({ pin }),
   })
   if (!res.ok) {
     const data = await res.json().catch(() => ({}))
-    throw new Error(data.error || 'Nie udało się zalogować do panelu')
+    throw new Error(data.error || t('admin.loginFailed'))
   }
   const data = (await res.json()) as { token: string }
   localStorage.setItem(ADMIN_TOKEN_KEY, data.token)
@@ -52,15 +54,15 @@ export async function adminLogin(pin: string): Promise<void> {
 
 async function adminFetch(path: string): Promise<Response> {
   const res = await fetch(path, {
-    headers: { Authorization: `Bearer ${localStorage.getItem(ADMIN_TOKEN_KEY)}` },
+    headers: { Authorization: `Bearer ${localStorage.getItem(ADMIN_TOKEN_KEY)}`, ...langHeader() },
   })
   if (res.status === 401 || res.status === 403) {
     clearAdminSession()
-    throw new Error('Sesja panelu wygasła - podaj PIN ponownie')
+    throw new Error(t('admin.sessionExpired'))
   }
   if (!res.ok) {
     const data = await res.json().catch(() => ({}))
-    throw new Error(data.error || 'Błąd zapytania')
+    throw new Error(data.error || t('error.request'))
   }
   return res
 }
