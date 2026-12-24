@@ -22,7 +22,7 @@ test('rozmowy: domyślne stronicowanie i przycinanie zakresu', async () => {
 })
 
 test('rozmowy: filtry idą jako parametry, nigdy do treści SQL', async () => {
-  const evil = "x'; DROP TABLE conversation_logs; --"
+  const evil = "x'; DROP TABLE logi; --"
   await get(`?q=${encodeURIComponent(evil)}&model=${encodeURIComponent(evil)}`)
   const [sql, params] = lastCall()
   assert.ok(!sql.includes('DROP'))
@@ -53,4 +53,9 @@ test('rozmowy: ułamkowe i nieskończone stronicowanie trafia do bazy jako liczb
   assert.deepEqual(lastCall()[1], [10, 2])
   await get('?limit=Infinity&offset=Infinity')
   assert.ok((lastCall()[1] as number[]).every(Number.isSafeInteger), String(lastCall()[1]))
+})
+
+test('rozmowy: znaki specjalne LIKE są szukane dosłownie', async () => {
+  await get(`?q=${encodeURIComponent('50% a_b c\\d')}`)
+  assert.equal(lastCall()[1][0], '%50\\% a\\_b c\\\\d%')
 })

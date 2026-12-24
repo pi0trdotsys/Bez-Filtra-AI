@@ -156,7 +156,8 @@ export async function getConversationLogs(opts: {
   const conditions: string[] = []
   const params: unknown[] = []
   if (opts.q) {
-    params.push(`%${opts.q}%`)
+    // % _ i \ to znaki specjalne LIKE - bez tego szukanie "50%" czy "a_b" łapie za dużo
+    params.push(`%${opts.q.replace(/[\\%_]/g, '\\$&')}%`)
     conditions.push(`(question ILIKE $${params.length} OR answer ILIKE $${params.length})`)
   }
   if (opts.model) {
