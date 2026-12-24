@@ -23,3 +23,11 @@ test('limit PIN-u: po 8 próbach nawet poprawny PIN dostaje 429', async () => {
   assert.equal(res.status, 429)
   assert.deepEqual(await res.json(), { error: 'Za dużo prób, spróbuj później.' })
 })
+
+test('za Cloudflare podmiana X-Forwarded-For nie zeruje limitu', async () => {
+  const send = (i: number) => t.request('/api/token', {
+    ip: `198.51.100.${i}`, headers: { 'CF-Connecting-IP': '203.0.113.9' }, body: { password: 'x' },
+  })
+  for (let i = 0; i < 20; i++) assert.equal((await send(i)).status, 401)
+  assert.equal((await send(99)).status, 429)
+})

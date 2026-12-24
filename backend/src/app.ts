@@ -107,7 +107,14 @@ app.use((req, _res, next) => {
   next()
 })
 
+// Cloudflare tylko DOPISUJE się do X-Forwarded-For, a przy `trust proxy: true` req.ip to pierwszy
+// adres z tego nagłówka, czyli wartość wpisana przez klienta. Nowy adres w każdym żądaniu zerował
+// limit prób hasła i PIN-u. CF-Connecting-IP Cloudflare zawsze nadpisuje, więc przez tunel nie da się
+// go podrobić. Bez Cloudflare (dev, sieć lokalna) zostaje req.ip.
+const clientKey = (req: express.Request): string => req.get('cf-connecting-ip') || req.ip || 'brak'
+
 const limiter = rateLimit({
+  keyGenerator: clientKey,
   windowMs: 60 * 1000,
   max: 20,
   message: { error: 'Za dużo zapytań, poczekaj chwilę.' },
@@ -166,6 +173,7 @@ const ADMIN_TOKEN_TTL = '12h'
 // PIN jest krótki, więc limit dużo ostrzejszy niż na zwykły login -
 // utrudnia zgadywanie siłowe.
 const adminLoginLimiter = rateLimit({
+  keyGenerator: clientKey,
   windowMs: 10 * 60 * 1000,
   max: 8,
   message: { error: 'Za dużo prób, spróbuj później.' },
