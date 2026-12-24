@@ -1,6 +1,6 @@
 # Bez Filtra — dokumentacja deweloperska
 
-Wersja techniczna: konfiguracja, wdrożenie, tuning i utrzymanie. Opis produktu znajdziesz w [README.md](README.md).
+Wersja techniczna: konfiguracja, wdrożenie, tuning i utrzymanie. Opis produktu znajdziesz w [README.pl.md](README.pl.md).
 
 ---
 
@@ -16,7 +16,7 @@ Wersja techniczna: konfiguracja, wdrożenie, tuning i utrzymanie. Opis produktu 
 
 ```bash
 git clone https://github.com/pi0trdotsys/Bez-Filtra-AI.git
-cd ai-chat
+cd Bez-Filtra-AI
 cp .env.example .env
 nano .env
 ```
@@ -28,7 +28,6 @@ JWT_SECRET=<losowy_ciąg_znaków>
 ACCESS_PASSWORD=<twoje_hasło>
 FRONTEND_URL=https://ai.example.com
 DEFAULT_MODEL=huihui_ai/qwen3-abliterated:8b
-FALLBACK_MODEL=huihui_ai/qwen3-abliterated:4b
 POSTGRES_PASSWORD=<losowy_ciąg_znaków>
 ```
 
@@ -75,7 +74,7 @@ ollama pull huihui_ai/qwen3-abliterated:4b
 
 ### 4b. Tuning wydajności na CPU (bez GPU)
 
-Gdy Ollama działa natywnie na hoście, liczy się przepustowość RAM i liczba wątków. Zmienne w `.env`:
+Gdy Ollama działa natywnie na hoście, liczy się przepustowość RAM i liczba wątków. Z tych zmiennych `docker-compose.yml` przekazuje z `.env` tylko `DEFAULT_MODEL` (bez niej wybiera `huihui_ai/qwen2.5-abliterate:7b`). Pozostałe dopisz backendowi w `docker-compose.override.yml`, obok `OLLAMA_URL`:
 
 | Zmienna | Domyślnie | Opis |
 |---|---|---|
@@ -124,7 +123,7 @@ sudo systemctl enable --now cloudflared
 
 ## Logi
 
-Backend zapisuje każdą rozmowę w tabeli `conversation_logs` w Postgresie: pełne pytanie i odpowiedź, adres IP, model, czas i statystyki. Co z tego wynika dla użytkowników i jak usunąć wpisy, opisuje sekcja [Prywatność](README.md#prywatność) w README.
+Backend zapisuje każdą rozmowę w tabeli `conversation_logs` w Postgresie: pełne pytanie i odpowiedź, adres IP, model, czas i statystyki. Co z tego wynika dla użytkowników i jak usunąć wpisy, opisuje sekcja [Prywatność](README.pl.md#prywatność) w README.
 
 ```bash
 # Ostatnie 20 rozmów
