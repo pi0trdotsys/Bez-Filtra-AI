@@ -515,6 +515,15 @@ app.get('/api/models', requireAuth, async (_req, res) => {
   }
 })
 
+// Domyślny handler Expressa odsyła stos wywołań w HTML-u, dopóki NODE_ENV nie
+// jest "production" (a obraz Dockera go nie ustawia) - szczegóły tylko do logu.
+app.use((err: any, req: express.Request, res: express.Response, next: express.NextFunction) => {
+  log(`✗ ${req.method} ${req.path}: ${err instanceof Error ? err.message : String(err)}`)
+  if (res.headersSent) { next(err); return }
+  const status = err?.status >= 400 && err?.status < 500 ? err.status : 500
+  res.status(status).json({ error: status === 413 ? 'Zapytanie jest za duże' : status < 500 ? 'Nieprawidłowe zapytanie' : 'Błąd serwera' })
+})
+
 // Serwer HTTP startuje NATYCHMIAST, niezależnie od stanu Postgresa - czat
 // przez Ollamę nie ma nic wspólnego z logowaniem i nie może czekać na bazę.
 // (Wcześniej app.listen() czekał na initDb().finally() - gdy Postgres padał,
