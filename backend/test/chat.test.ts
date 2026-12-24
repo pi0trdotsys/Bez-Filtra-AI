@@ -122,3 +122,18 @@ test('zawieszona baza nie wstrzymuje zakończenia odpowiedzi', async () => {
   const res = await t.request('/api/chat', { token, body: { messages: [user('hej')] }, signal: AbortSignal.timeout(2000) })
   assert.equal(sseEvents(await res.text()).at(-1), '[DONE]')
 })
+
+test('klient dostaje początek strumienia, zanim skończy się streszczanie', async () => {
+  let finishSummary!: () => void
+  const gate = new Promise<void>(r => { finishSummary = r })
+  t.ollama.onChat = async (body, q, res) => {
+    if (body.stream) return defaultReply(body, q, res)
+    await gate
+    res.end(JSON.stringify({ message: { role: 'assistant', content: 'S' }, done: true }))
+  }
+  const pending = chat({ messages: ['1', '2', '3', '4', '5'].map(user) })
+  const first = await Promise.race([pending, new Promise<null>(r => setTimeout(r, 1000, null))])
+  finishSummary()
+  assert.ok(first, 'brak nagłówków w trakcie streszczania')
+  assert.equal(sseEvents(await first.text()).at(-1), '[DONE]')
+})

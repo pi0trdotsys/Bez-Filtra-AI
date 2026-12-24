@@ -291,6 +291,14 @@ app.post('/api/chat', requireAuth, async (req, res) => {
   })
   const client = new Ollama({ host: OLLAMA_HOST, fetch: (url, init) => fetch(url, { ...init, signal: aborter.signal }) })
 
+  // Heartbeat: dopóki nie spłynie pierwszy token (np. podczas streszczania albo długiego
+  // przetwarzania promptu), wysyłamy komentarz SSE co 15 s, by żaden proxy nie zerwał połączenia.
+  res.write(': połączono\n\n')
+  let firstTokenSeen = false
+  const heartbeat = setInterval(() => {
+    if (!res.writableEnded && !firstTokenSeen) res.write(': ping\n\n')
+  }, 15000)
+
   // Okno przesuwne: do modelu trafia tylko system + ostatnie N wiadomości,
   // żeby skrócić czas przetwarzania promptu przy długich rozmowach.
   const trimmed = messages.slice(-MAX_CONTEXT_MESSAGES)
@@ -315,14 +323,6 @@ app.post('/api/chat', requireAuth, async (req, res) => {
   const lastUser = [...messages].reverse().find(m => m.role === 'user')?.content ?? ''
   const preview = lastUser.replace(/\s+/g, ' ').slice(0, 80)
   log(`▶ chat | model=${model} | wiadomości=${messages.length} | pytanie="${preview}${lastUser.length > 80 ? '…' : ''}"`)
-
-  // Heartbeat: dopóki nie spłynie pierwszy token (np. podczas długiego przetwarzania
-  // promptu), wysyłamy komentarz SSE co 15 s, by żaden proxy nie zerwał połączenia.
-  res.write(': połączono\n\n')
-  let firstTokenSeen = false
-  const heartbeat = setInterval(() => {
-    if (!res.writableEnded && !firstTokenSeen) res.write(': ping\n\n')
-  }, 15000)
 
   const started = Date.now()
   let answer = ''
