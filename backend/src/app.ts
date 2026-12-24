@@ -96,7 +96,9 @@ const buildSummary = (s: ChatStats): string => {
   return parts.join(' · ')
 }
 
-app.use(cors({ origin: process.env.FRONTEND_URL || '*' }))
+// Front woła /api z tej samej domeny (nginx, a w dev proxy Vite), więc CORS nie jest mu potrzebny.
+// Bez FRONTEND_URL nie wysyłamy nagłówków CORS, zamiast wpuszczać każdą stronę przez '*'.
+app.use(cors({ origin: process.env.FRONTEND_URL || false }))
 // Front wysyła całą historię rozmowy, a domyślne 100 kB kończyło długie czaty
 // błędem 413, zanim zadziałało okno przesuwne i streszczanie. 1 MB to domyślny
 // limit nginx (client_max_body_size), więc większe body i tak by tu nie dotarło.
