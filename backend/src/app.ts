@@ -14,7 +14,8 @@ setGlobalDispatcher(new Agent({ headersTimeout: 0, bodyTimeout: 0 }))
 export const app = express()
 
 app.set('trust proxy', true)
-const ollama = new Ollama({ host: process.env.OLLAMA_URL || 'http://localhost:11434' })
+const OLLAMA_HOST = process.env.OLLAMA_URL || 'http://localhost:11434'
+const ollama = new Ollama({ host: OLLAMA_HOST })
 const DEFAULT_MODEL = process.env.DEFAULT_MODEL || 'huihui_ai/qwen3-abliterated:8b'
 const KEEP_ALIVE = process.env.OLLAMA_KEEP_ALIVE || '10m'
 const FALLBACK_MODEL = process.env.FALLBACK_MODEL || ''
@@ -28,12 +29,12 @@ function modelOptions(model: string): Record<string, unknown> {
 }
 
 // Streszczenie starszej części rozmowy (używa mniejszego modelu, jeśli ustawiony fallback).
-async function summarizeConversation(older: { role: string; content: string }[], model: string): Promise<string> {
+async function summarizeConversation(client: Ollama, older: { role: string; content: string }[], model: string): Promise<string> {
   const text = older
     .map(m => `${m.role === 'user' ? 'Użytkownik' : 'Asystent'}: ${m.content}`)
     .join('\n')
     .slice(-6000)
-  const resp = await ollama.chat({
+  const resp = await client.chat({
     model,
     messages: [
       { role: 'system', content: 'Streścisz krótko dotychczasową rozmowę po polsku. Zachowaj najważniejsze fakty, ustalenia, liczby i kontekst. Odpowiedz 2-4 zdaniami, bez nagłówków.' },
@@ -254,6 +255,24 @@ app.post('/api/chat', requireAuth, async (req, res) => {
       '\nOdpowiedź krótka (jedno zdanie) = bez formatowania. Odpowiedź rozbudowana = pełne formatowanie obowiązkowo. ' +
       'Zawsze po polsku z polskimi znakami (ą ć ę ł ń ó ś ź ż). Nigdy cyrylica ani znaki chińskie.',
   }
+  // Gdy klient przerwie (przycisk "stop" albo zamknięcie karty), fetch po jego
+  // stronie się zrywa, co Express widzi jako zamknięcie połączenia. Bez tego
+  // Ollama (OLLAMA_NUM_PARALLEL=1) dalej dłubałaby nad "widmowym" zapytaniem,
+  // blokując kolejne wiadomości aż do naturalnego końca generacji.
+  // Nasłuchujemy na `res`, nie na `req`: od Node 16 `req` emituje 'close' już po
+  // odczytaniu body, czyli zanim ten handler w ogóle wystartuje.
+  // Sygnał idzie wprost do fetch, bo stream.abort() istnieje dopiero po pierwszym
+  // tokenie, a najdłużej czeka się właśnie na niego (ładowanie modelu, prompt).
+  let clientAborted = false
+  const aborter = new AbortController()
+  res.on('close', () => {
+    if (!res.writableEnded) {
+      clientAborted = true
+      aborter.abort()
+    }
+  })
+  const client = new Ollama({ host: OLLAMA_HOST, fetch: (url, init) => fetch(url, { ...init, signal: aborter.signal }) })
+
   // Okno przesuwne: do modelu trafia tylko system + ostatnie N wiadomości,
   // żeby skrócić czas przetwarzania promptu przy długich rozmowach.
   const trimmed = messages.slice(-MAX_CONTEXT_MESSAGES)
@@ -262,7 +281,7 @@ app.post('/api/chat', requireAuth, async (req, res) => {
   if (messages.length > MAX_CONTEXT_MESSAGES) {
     const older = messages.slice(0, messages.length - MAX_CONTEXT_MESSAGES)
     try {
-      const summary = await summarizeConversation(older, FALLBACK_MODEL || model)
+      const summary = await summarizeConversation(client, older, FALLBACK_MODEL || model)
       if (summary) historySummary = { role: 'system', content: `Podsumowanie wcześniejszej części rozmowy:\n${summary}` }
     } catch (e) {
       log(`⚠ streszczenie nieudane: ${e instanceof Error ? e.message : String(e)}`)
@@ -289,34 +308,21 @@ app.post('/api/chat', requireAuth, async (req, res) => {
 
   const started = Date.now()
   let answer = ''
-  // Gdy klient przerwie (przycisk "stop" albo zamknięcie karty), fetch po jego
-  // stronie się zrywa, co Express widzi jako zamknięcie połączenia. Bez tego
-  // Ollama (OLLAMA_NUM_PARALLEL=1) dalej dłubałaby nad "widmowym" zapytaniem,
-  // blokując kolejne wiadomości aż do naturalnego końca generacji.
-  let clientAborted = false
-  let abortStream: (() => void) | undefined
-  req.on('close', () => {
-    if (!res.writableEnded) {
-      clientAborted = true
-      abortStream?.()
-    }
-  })
   let activeModel = model
   try {
     let stream: any
     try {
-      stream = await ollama.chat({ model: activeModel, messages: messagesWithSystem, stream: true, options: modelOptions(activeModel), keep_alive: KEEP_ALIVE })
+      stream = await client.chat({ model: activeModel, messages: messagesWithSystem, stream: true, options: modelOptions(activeModel), keep_alive: KEEP_ALIVE })
     } catch (loadErr) {
       const msg = loadErr instanceof Error ? loadErr.message : String(loadErr)
-      if (FALLBACK_MODEL && activeModel !== FALLBACK_MODEL) {
+      if (!clientAborted && FALLBACK_MODEL && activeModel !== FALLBACK_MODEL) {
         log(`↻ model ${activeModel} niedostępny, używam fallbacku ${FALLBACK_MODEL}: ${msg}`)
         activeModel = FALLBACK_MODEL
-        stream = await ollama.chat({ model: activeModel, messages: messagesWithSystem, stream: true, options: modelOptions(activeModel), keep_alive: KEEP_ALIVE })
+        stream = await client.chat({ model: activeModel, messages: messagesWithSystem, stream: true, options: modelOptions(activeModel), keep_alive: KEEP_ALIVE })
       } else {
         throw loadErr
       }
     }
-    abortStream = () => stream.abort()
     for await (const chunk of stream) {
       const content = chunk.message.content
       const thinking = (chunk.message as { thinking?: string }).thinking
@@ -372,7 +378,7 @@ app.post('/api/chat', requireAuth, async (req, res) => {
   } catch (err) {
     if (clientAborted) {
       // Użytkownik kliknął stop / zamknął kartę - to nie jest błąd, tylko
-      // oczekiwane przerwanie strumienia z Ollamy (stream.abort() powyżej).
+      // oczekiwane przerwanie zapytania do Ollamy (aborter powyżej).
       log(`⏹ przerwano przez klienta po ${Date.now() - started}ms`)
       await logConversation({
         ts: new Date().toISOString(),
