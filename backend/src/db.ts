@@ -83,12 +83,12 @@ export async function initDb(retries = 10, delayMs = 2000): Promise<void> {
   }
 }
 
-// wall_ms/load_ms/prompt_ms w schemacie są INTEGER, ale loadMs/promptMs
+// wall_ms/load_ms/prompt_ms/power_watts w schemacie są INTEGER, ale loadMs/promptMs
 // przychodzą z Ollamy jako nanosekundy/1e6 - prawie nigdy nie wychodzi
 // równa liczba (np. 8487.52356). Bez zaokrąglenia Postgres odrzuca insert
 // ("invalid input syntax for type integer") - cicho, bo logConversation
 // jest best-effort, więc żadna rozmowa by się nie zalogowała, a nic by
-// tego nie zasygnalizowało poza logiem backendu.
+// tego nie zasygnalizowało poza logiem backendu. POWER_WATTS z env też bywa ułamkiem.
 const roundOrNull = (n: number | null | undefined): number | null =>
   n == null ? null : Math.round(n)
 
@@ -118,7 +118,7 @@ export async function logConversation(record: ConvoRecord): Promise<void> {
         record.stats?.tps ?? null,
         record.footprint?.energyKWh ?? null,
         record.footprint?.waterL ?? null,
-        record.footprint?.powerWatts ?? null,
+        roundOrNull(record.footprint?.powerWatts),
         record.summary ?? null,
       ]
     )
@@ -156,7 +156,8 @@ export async function getConversationLogs(opts: {
   const conditions: string[] = []
   const params: unknown[] = []
   if (opts.q) {
-    params.push(`%${opts.q}%`)
+    // % _ i \ to znaki specjalne LIKE - bez tego szukanie "50%" czy "a_b" łapie za dużo
+    params.push(`%${opts.q.replace(/[\\%_]/g, '\\$&')}%`)
     conditions.push(`(question ILIKE $${params.length} OR answer ILIKE $${params.length})`)
   }
   if (opts.model) {

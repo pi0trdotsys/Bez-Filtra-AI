@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "scripts": {
     "build": "tsc",
+    "test": "tsc -p tsconfig.test.json && node --test --test-timeout=30000 --test-force-exit build/test/*.test.js",
     "dev": "ts-node-dev --respawn src/index.ts"
   },
   "dependencies": {

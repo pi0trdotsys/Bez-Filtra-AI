@@ -107,7 +107,7 @@ Fill in `.env`:
 ```env
 JWT_SECRET=<random_string>
 ACCESS_PASSWORD=<your_password>
-FRONTEND_URL=*
+FRONTEND_URL=https://ai.example.com
 DEFAULT_MODEL=dolphin-pl:latest
 POSTGRES_PASSWORD=<random_string>
 ```

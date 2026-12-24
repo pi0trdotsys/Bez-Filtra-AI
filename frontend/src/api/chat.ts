@@ -52,15 +52,16 @@ export async function* streamChat(messages: Message[], opts: { model?: string; s
       if (!line.startsWith('data: ')) continue
       const data = line.slice(6)
       if (data === '[DONE]') return
+      let parsed: { content?: string; thinking?: string; error?: string; stats?: MessageStats }
       try {
-        const parsed = JSON.parse(data) as { content?: string; thinking?: string; error?: string; stats?: MessageStats }
-        if (parsed.error) throw new Error(parsed.error)
-        if (parsed.content) yield { content: parsed.content }
-        if (parsed.thinking) yield { thinking: parsed.thinking }
-        if (parsed.stats) yield { stats: parsed.stats }
+        parsed = JSON.parse(data)
       } catch {
-        // pomiń niepoprawne linie
+        continue // pomiń niepoprawne linie
       }
+      if (parsed.error) throw new Error(parsed.error)
+      if (parsed.content) yield { content: parsed.content }
+      if (parsed.thinking) yield { thinking: parsed.thinking }
+      if (parsed.stats) yield { stats: parsed.stats }
     }
   }
 }

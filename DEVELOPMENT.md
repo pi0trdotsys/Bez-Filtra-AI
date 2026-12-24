@@ -26,7 +26,7 @@ Uzupełnij `.env`:
 ```env
 JWT_SECRET=<losowy_ciąg_znaków>
 ACCESS_PASSWORD=<twoje_hasło>
-FRONTEND_URL=*
+FRONTEND_URL=https://ai.example.com
 DEFAULT_MODEL=huihui_ai/qwen3-abliterated:8b
 FALLBACK_MODEL=huihui_ai/qwen3-abliterated:4b
 POSTGRES_PASSWORD=<losowy_ciąg_znaków>
