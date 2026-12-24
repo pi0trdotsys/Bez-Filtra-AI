@@ -57,7 +57,9 @@ const computeFootprint = (wallMs: number) => {
   return { energyKWh, waterL }
 }
 const JWT_SECRET = process.env.JWT_SECRET!
-const ACCESS_PASSWORD = process.env.ACCESS_PASSWORD!
+// Brak lub puste hasło = nikt się nie zaloguje. Bez tego `undefined === undefined`
+// (albo "" z docker-compose przy braku zmiennej w .env) wpuszczało każdego.
+const ACCESS_PASSWORD = process.env.ACCESS_PASSWORD || null
 // Osobny sekret od hasła do czatu - druga warstwa dostępu do panelu z podglądem
 // WSZYSTKICH pytań/odpowiedzi i statystyk. Jeśli nieustawiony, panel jest
 // twardo wyłączony (login zawsze odrzuca), zamiast np. akceptować pusty PIN.
@@ -126,7 +128,7 @@ const TOKEN_TTL = '30d'
 
 app.post('/api/token', (req, res) => {
   const { password } = (req.body ?? {}) as { password?: unknown }
-  if (password !== ACCESS_PASSWORD) {
+  if (!ACCESS_PASSWORD || password !== ACCESS_PASSWORD) {
     res.status(401).json({ error: 'Nieprawidłowe hasło' })
     return
   }
