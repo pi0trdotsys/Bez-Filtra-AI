@@ -1,141 +1,277 @@
 <div align="center">
 
-# Bez Filtra (Bez-Filtra-AI)
+<img src="frontend/public/icons/icon-192.png" width="96" alt="">
 
-**Private uncensored AI assistant - local LLM via Ollama on your GPU · Prywatny asystent AI bez cenzury - lokalny LLM przez Ollama na GPU**
+# Bez Filtra
 
-W pełni prywatny, lokalny asystent AI bez żadnej cenzury.
+**Your own uncensored AI chat, on your own server, with models that run locally.**
 
-Żadnych filtrów. Żadnych tematów tabu. Żadnych danych w chmurze.
+🇬🇧 English · [🇵🇱 Polski](README.pl.md)
 
-[![Live](https://img.shields.io/badge/LIVE-bezfiltra.beer-D9401E?style=for-the-badge&logo=cloudflare&logoColor=white)](https://bezfiltra.beer)
-[![License](https://img.shields.io/github/license/pi0trdotsys/Bez-Filtra-AI?style=for-the-badge)](LICENSE)
+[![CI](https://github.com/pi0trdotsys/Bez-Filtra-AI/actions/workflows/ci.yml/badge.svg)](https://github.com/pi0trdotsys/Bez-Filtra-AI/actions/workflows/ci.yml)
+[![License](https://img.shields.io/github/license/pi0trdotsys/Bez-Filtra-AI)](LICENSE)
 
-🇵🇱 Polski (ten plik) · 🇬🇧 [English](README.en.md)
+[**Live site**](https://bezfiltra.beer) · [Technical guide (in Polish)](DEVELOPMENT.md) · [Report a problem](https://github.com/pi0trdotsys/Bez-Filtra-AI/issues)
 
 </div>
 
----
+Bez Filtra ("No Filter" in Polish) is a chat for language models that run on your own server through [Ollama](https://ollama.com).
+Think of a private ChatGPT with no refusals, no taboo topics, no account at an outside company and no fee for every token.
+The server does keep a copy of every conversation, together with the IP address: see [Privacy](#privacy).
 
-## Zrzuty ekranu
+The interface is in Polish, and the app tells the models to always answer in Polish.
 
-<div align="center">
-<table>
-<tr>
-<td align="center"><img src="docs/screenshot-chat.png" width="390" alt="Rozmowa w jasnym motywie: odpowiedź z tabelą i statystykami, z boku lista rozmów"/><br/><sub>Rozmowa (jasny motyw)</sub></td>
-<td align="center"><img src="docs/screenshot-chat-dark.png" width="390" alt="Rozmowa w ciemnym motywie: odpowiedź z blokiem kodu w Pythonie"/><br/><sub>Rozmowa (ciemny motyw)</sub></td>
-</tr>
-</table>
-<table>
-<tr>
-<td align="center"><img src="docs/screenshot-login.png" width="160" alt="Ekran logowania z polem na hasło"/><br/><sub>Logowanie (telefon)</sub></td>
-<td align="center"><img src="docs/screenshot-model-picker.png" width="420" alt="Rozwinięta lista modeli z krótkimi opisami"/><br/><sub>Wybór modelu</sub></td>
-<td align="center"><img src="docs/screenshot-status.png" width="160" alt="Strona statusu: usługa działa, model załadowany, obciążenie i pamięć"/><br/><sub>Strona statusu (PWA)</sub></td>
-</tr>
-</table>
-</div>
+## Screenshots
 
----
+| Light theme | Dark theme | Choosing a model |
+|:---:|:---:|:---:|
+| <img src="docs/screenshot-chat.png" width="280" alt="Chat in the light theme: an answer with a table and statistics, the list of conversations on the side"> | <img src="docs/screenshot-chat-dark.png" width="280" alt="Chat in the dark theme: an answer with a coloured block of Python code"> | <img src="docs/screenshot-model-picker.png" width="280" alt="List of models opened over the chat, each with a short description"> |
 
-## Co to jest?
+| Sign-in on a phone | Status page on a phone |
+|:---:|:---:|
+| <img src="docs/screenshot-login.png" width="180" alt="Sign-in screen with one password field"> | <img src="docs/screenshot-status.png" width="180" alt="Status page: the service works, the model is loaded, below them load, memory and processor cores"> |
 
-**Bez Filtra** to samodzielnie hostowany interfejs do modeli językowych (LLM) uruchamianych lokalnie przez [Ollama](https://ollama.com). Działa na własnym serwerze, nie wysyła żadnych danych do zewnętrznych serwisów i nie nakłada żadnych ograniczeń na tematy rozmów. Rozmowy zapisuje jednak na tym serwerze, razem z adresem IP - szczegóły w sekcji [Prywatność](#prywatność).
+## Features
 
-Pomyśl o tym jak o prywatnym ChatGPT - ale bez cenzury, bez logowania do zewnętrznych serwisów i bez opłat za tokeny.
+- **No refusals**: made for abliterated models (Qwen 3, Dolphin 3, DeepSeek R1), which had their refusal mechanism removed.
+- **Everything on your server**: the models and the database run on your machine, with no external AI services and no analytics.
+- **Any model you pull**: the list shows every model in Ollama, and each conversation remembers its own.
+- **Answers you can steer**: they appear word by word, and you can stop them, edit the question, or ask again with a different model.
+- **Long conversations**: older messages are summarised for the model instead of being cut off.
+- **Search and shortcuts**: Cmd+K or Ctrl+K finds a message and jumps to it, or switches the model and the conversation.
+- **Conversations in order**: history in the browser, pinned chats, export to Markdown and a persona (your own instructions) for each chat.
+- **Readable answers**: tables, lists and coloured code, with the reasoning of Qwen 3 and DeepSeek R1 folded into a separate block.
+- **Live statistics**: tokens, speed, and an estimate of the energy and water used, under every answer.
+- **At home on a phone**: installs like an app, has a light, dark and automatic theme, and tells you when an answer is ready.
 
----
+## Getting started
 
-## Funkcje
+### Requirements
 
-- **Bez cenzury** - abliterowane modele (Qwen3, Dolphin, DeepSeek, Bielik...) bez odmów i moralizowania
-- **W pełni lokalnie** - model i baza działają na Twoim serwerze, bez zewnętrznych API i bez analityki (co serwer zapisuje: [Prywatność](#prywatność))
-- **Dowolne modele** - picker pokazuje każdy model pobrany w Ollamie
-- **Model per rozmowa** - każda konwersacja pamięta swój model
-- **Jasny / ciemny / auto motyw** - przełącznik z zapamiętywaniem wyboru
-- **Widok „rozumowania"** - zwijane bloki myślenia (Qwen3 / DeepSeek)
-- **Auto-streszczanie** - długie rozmowy nie gubią kontekstu
-- **Wyszukiwanie** - pełnotekstowe z przeskokiem do wiadomości (Cmd+K)
-- **Przypinanie i eksport** - pin rozmów, eksport do Markdown
-- **Regeneracja innym modelem** - porównuj odpowiedzi jednym kliknięciem
-- **Live stats** - tokeny, tok/s, energia i woda w czasie rzeczywistym
-- **PWA** - instalowalna aplikacja + osobna strona statusu
-- **Markdown** - tabele, kod, listy renderowane natywnie
+- Docker with Docker Compose.
+- 8 GB of RAM for a 7B or 8B model, 16 GB if other services run on the same machine.
+- Optional: an NVIDIA card with at least 4 GB of memory. It makes answers much faster.
 
----
+### Install
 
-## Prywatność
-
-Modele i baza działają na serwerze, na którym uruchomisz aplikację. Nie ma w niej zewnętrznych API, analityki ani reklam. **Serwer zapisuje jednak każdą rozmowę** i nie ma ustawienia, które to wyłącza:
-
-| Co jest zapisywane | Gdzie | Jak długo |
-|---|---|---|
-| pełna treść pytania i odpowiedzi (także przerwanej), adres IP, czas, model, statystyki | tabela `conversation_logs` w Postgresie | do ręcznego usunięcia |
-| adres IP przy każdym żądaniu i pierwsze 80 znaków pytania | log kontenera `ai-backend` | zależnie od ustawień logów Dockera |
-| historia rozmów widoczna w aplikacji | pamięć przeglądarki (`localStorage`) | do usunięcia rozmowy w aplikacji |
-
-- **Kto to widzi:** osoba z dostępem do serwera oraz każdy, kto zna hasło do czatu i `ADMIN_PIN` (panel admina w aplikacji). Bez ustawionego `ADMIN_PIN` panel jest wyłączony, ale zapis działa dalej.
-- **Usunięcie rozmowy w aplikacji** kasuje ją tylko w przeglądarce. Kopia w bazie zostaje.
-- **Kasowanie z bazy:** `./clean-logs.sh` usuwa wpisy pasujące do wzorca, a wcześniej zapisuje kopię całej tabeli w `logs/` (jeśli treść ma zniknąć, usuń też ten plik). Wszystko naraz usuwa `docker compose exec postgres psql -U aichat -d aichat -c "TRUNCATE conversation_logs;"`.
-- **Cloudflare Tunnel:** jeśli wystawiasz aplikację przez tunel, ruch przechodzi przez sieć Cloudflare.
-- **Udostępniasz czat innym?** Powiedz im, że rozmowy są zapisywane. Aplikacja sama o tym nie informuje.
-
----
-
-## Technologie
-
-| Warstwa | Technologia |
-|---------|-------------|
-| **Frontend** | React 19 + Vite + Tailwind CSS v4 + Framer Motion |
-| **Backend** | Node.js + Express + TypeScript |
-| **AI** | Ollama (lokalne LLM) |
-| **Infra** | Docker Compose + Cloudflare Tunnel + nginx |
-| **Auth** | JWT |
-
----
-
-## Jak zacząć
-
-Wymagania: Docker + Docker Compose (GPU NVIDIA opcjonalnie). Pełny opis krok po kroku (konfiguracja `.env`, GPU, modele, Cloudflare Tunnel) znajdziesz w [README.en.md](README.en.md#getting-started), a szczegóły techniczne w [DEVELOPMENT.md](DEVELOPMENT.md).
+**1. Get the code and create the settings file:**
 
 ```bash
 git clone https://github.com/pi0trdotsys/Bez-Filtra-AI.git
 cd Bez-Filtra-AI
-cp .env.example .env     # uzupełnij wartości
+cp .env.example .env
+nano .env
+```
+
+**2. Fill in `.env`:**
+
+| Variable | What to put there |
+|---|---|
+| `JWT_SECRET` | a long random text that signs sessions, for example from `openssl rand -base64 32` |
+| `ACCESS_PASSWORD` | the password to the chat; without it nobody can sign in |
+| `FRONTEND_URL` | the address people will open, for example `https://ai.example.com` |
+| `POSTGRES_PASSWORD` | a second random text |
+| `ADMIN_PIN` | the PIN to the admin panel; empty means that the panel is off |
+| `DEFAULT_MODEL` | not in the example file, so add it yourself: `huihui_ai/qwen3-abliterated:8b` |
+
+**3. Choose where Ollama runs:** in Docker with an NVIDIA card, or directly on the server. See [GPU](#gpu).
+
+**4. Start everything:**
+
+```bash
 ./redeploy.sh
 ```
 
----
+The script downloads the latest code, builds the images, shows a maintenance page while it works and starts the containers. The chat
+is then at `http://localhost:5173`.
 
-## Modele
+**5. Pull a model:**
 
-Polecany model to **`huihui_ai/qwen3-abliterated:8b`** (Q4_K_M, 5 GB) - najlepszy balans jakości do szybkości na CPU. Ustaw go w `.env` jako `DEFAULT_MODEL`; bez tej zmiennej `docker-compose.yml` wybiera `huihui_ai/qwen2.5-abliterate:7b`. Mniejszy model awaryjny, np. `huihui_ai/qwen3-abliterated:4b` (2.5 GB), włącza zmienna `FALLBACK_MODEL`, którą trzeba przekazać backendowi w `docker-compose.override.yml`.
+```bash
+# Ollama in Docker
+docker exec -it ollama ollama pull huihui_ai/qwen3-abliterated:8b
 
-Picker w aplikacji pokazuje **każdy model faktycznie pobrany w Ollamie** - wystarczy `ollama pull <model>` i pojawia się w UI automatycznie, bez zmian w kodzie.
+# Ollama directly on the server
+OLLAMA_HOST=172.17.0.1:11434 ollama pull huihui_ai/qwen3-abliterated:8b
+```
 
-Sprawdzone modele abliterowane: Qwen3 (4B/8B/14B), Dolphin 3, DeepSeek R1, Qwen 2.5 - oraz polski Bielik (nie abliterowany).
+### GPU
 
----
+**With an NVIDIA card**, install the [NVIDIA Container Toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/install-guide.html)
+and add one line to `.env`:
 
-## Dla deweloperów
+```env
+COMPOSE_PROFILES=gpu
+```
 
-Pełna dokumentacja techniczna - konfiguracja, wdrożenie, tuning wydajności, logi i utrzymanie - znajduje się w [**DEVELOPMENT.md**](DEVELOPMENT.md).
+It turns on the `ollama` container. Without this line the container is not even created, so a server without a card never stops on a
+missing driver.
 
----
+**Without a card**, install Ollama directly on the server and point the backend at it in `docker-compose.override.yml`:
 
-## Status projektu
+```yaml
+services:
+  backend:
+    environment:
+      - OLLAMA_URL=http://172.17.0.1:11434
+```
 
-Aktywny (Active)
+`172.17.0.1` is the default address of the Docker bridge: the server as the containers see it. Ollama has to listen there too, not only
+on loopback, so set `OLLAMA_HOST=172.17.0.1:11434` for its service or for `ollama serve`. Settings that speed up a server without a card
+are in [DEVELOPMENT.md](DEVELOPMENT.md) (in Polish).
 
----
+### Public address
 
-## Licencja
+The chat can have a public address even when the server has no public IP. Cloudflare Tunnel does that:
 
-MIT - zobacz [LICENSE](LICENSE).
+<details>
+<summary>Commands for Cloudflare Tunnel</summary>
 
----
+```bash
+cloudflared tunnel login
+cloudflared tunnel create bezfiltra
+cloudflared tunnel route dns bezfiltra your-domain.com
 
-<div align="center">
+cat > ~/.cloudflared/config.yml << EOF
+tunnel: <TUNNEL_ID>
+credentials-file: /home/$USER/.cloudflared/<TUNNEL_ID>.json
+ingress:
+  - hostname: your-domain.com
+    service: http://localhost:5173
+  - service: http_status:404
+EOF
 
-crafted by **NullPointer Studio** · *null safe, fully unchained*
+sudo cloudflared --config ~/.cloudflared/config.yml service install
+sudo systemctl enable --now cloudflared
+```
 
-</div>
+</details>
+
+### Update
+
+Run the same script again: `./redeploy.sh`. It sets the code to the latest version from GitHub and rebuilds the containers. Do not edit
+files from the repository on the server: the script moves such edits to `git stash`, together with files you added, such as
+`docker-compose.override.yml`. Your `.env` stays where it is.
+
+## Models
+
+| Model | Size | Good for |
+|---|---|---|
+| `huihui_ai/qwen3-abliterated:8b` | 5 GB | **recommended**: the best balance of quality and speed without a graphics card |
+| `huihui_ai/qwen3-abliterated:4b` | 2.5 GB | quick answers, or a backup when the 8B version does not load |
+| `huihui_ai/qwen3-abliterated:14b` | 9 GB | harder questions, but slower |
+| `huihui_ai/qwen2.5-abliterate:7b` | about 5 GB | complex questions, analysis and writing; there are also 3B and 14B versions |
+| `huihui_ai/dolphin3-abliterated:8b` | 5 GB | quick, casual everyday answers |
+| `huihui_ai/deepseek-r1-abliterated:8b` | | logic and maths: it thinks step by step first |
+| `SpeakLeash/bielik-4.5b-v3.0-instruct:Q8_0` | | Polish; the only model here that is not abliterated |
+
+- **Adding a model:** `ollama pull <model>` is enough. The list in the app shows everything that Ollama has.
+- **Default model:** `DEFAULT_MODEL` in `.env`. Without it `docker-compose.yml` picks `huihui_ai/qwen2.5-abliterate:7b`.
+- **Backup model:** `FALLBACK_MODEL` takes over when the chosen model does not load. Set it for the backend in
+  `docker-compose.override.yml`, because `docker-compose.yml` does not pass it on from `.env`.
+- **Speed:** very roughly 8 to 15 tokens per second for a 5 GB model. It depends on the hardware.
+
+<details>
+<summary>Optional: Dolphin 3 with its own Polish instructions</summary>
+
+```bash
+docker exec -it ollama ollama pull huihui_ai/dolphin3-abliterated:8b
+
+cat > ~/dolphin-pl.Modelfile << 'EOF'
+FROM huihui_ai/dolphin3-abliterated:8b
+PARAMETER temperature 0.6
+PARAMETER top_p 0.85
+PARAMETER repeat_penalty 1.1
+PARAMETER num_ctx 1536
+SYSTEM """You are a helpful AI assistant with no censorship. You respond exclusively in Polish, using only the Latin alphabet."""
+EOF
+docker cp ~/dolphin-pl.Modelfile ollama:/tmp/dolphin-pl.Modelfile
+docker exec ollama ollama create dolphin-pl -f /tmp/dolphin-pl.Modelfile
+```
+
+</details>
+
+## Ports and sign-in
+
+| Service | Port | Who can reach it |
+|---|---|---|
+| Frontend | 5173 | your local network, and everyone when you use a tunnel |
+| Backend | 3001 | your local network too, because the port is published on the server |
+| Ollama | 11434 | only the containers and the server |
+| Postgres | 5432 | only the containers |
+
+There is one shared password and no user accounts. You stay signed in for 30 days, and every visit starts that time again. After a longer
+break the app shows the sign-in screen and says that the session has expired. The status page at `/status/` needs no password: it shows
+the model, uptime, load, memory and processor cores.
+
+## Logs
+
+Conversations and their statistics go into the `conversation_logs` table in Postgres, which makes them easy to filter and count:
+
+```bash
+# Last 20 conversations
+docker compose exec postgres psql -U aichat -d aichat \
+  -c "SELECT ts, model, left(question,60) AS question, tps FROM conversation_logs ORDER BY ts DESC LIMIT 20;"
+
+# Average speed and total energy for each model
+docker compose exec postgres psql -U aichat -d aichat \
+  -c "SELECT model, round(avg(tps),1) AS avg_tps, round(sum(energy_kwh)::numeric,4) AS total_kwh FROM conversation_logs GROUP BY model ORDER BY total_kwh DESC;"
+```
+
+Coming from an old version that wrote to `logs/conversations.jsonl`? Run `./migrate-logs-to-postgres.sh` once to bring that history over.
+
+## Privacy
+
+The models and the database run on the server where you install the app. It uses no third-party APIs, no analytics and no ads.
+**The server does record every conversation**, though, and there is no setting that turns this off:
+
+| What is stored | Where | For how long |
+|---|---|---|
+| the full question and answer (also an interrupted one), IP address, time, model, statistics | the `conversation_logs` table in Postgres | until you delete it by hand |
+| the IP address of every request and the first 80 characters of the question | the log of the `ai-backend` container | depends on your Docker log settings |
+| the conversation history you see in the app | browser storage (`localStorage`) | until you delete the conversation in the app |
+
+- **Who can read it:** anyone with access to the server, and anyone who knows both the chat password and `ADMIN_PIN` (the admin panel in the app). Without `ADMIN_PIN` the panel is off, but the recording still happens.
+- **Deleting a conversation in the app** removes it from the browser only. The copy in the database stays.
+- **Deleting from the database:** `./clean-logs.sh` removes entries that match a pattern, but first saves a copy of the whole table in `logs/` (delete that file too if the content has to go). `docker compose exec postgres psql -U aichat -d aichat -c "TRUNCATE conversation_logs;"` removes everything.
+- **Cloudflare Tunnel:** if you publish the app through a tunnel, the traffic passes through Cloudflare's network.
+- **Sharing the chat with other people?** Tell them that conversations are recorded. The app itself does not say so.
+
+## Tech stack
+
+| Layer | Technology |
+|---|---|
+| Frontend | React 19, Vite, Tailwind CSS 4, Framer Motion |
+| Backend | Node.js, Express, TypeScript |
+| Models | Ollama |
+| Database | PostgreSQL |
+| Sign-in | JWT |
+| Hosting | Docker Compose, nginx, Cloudflare Tunnel |
+
+## Development
+
+```bash
+cd backend && npm ci && npm test
+cd ../frontend && npm ci && npm test
+```
+
+`npm run dev` in `frontend/` starts the interface and passes `/api` on to the backend at `localhost:3001`. Both parts are built and tested
+on every pull request.
+
+- `backend/`: the API, sign-in, the connection to Ollama and the log in Postgres.
+- `frontend/`: the chat, the admin panel and the status page.
+- `maintenance/`: the page shown during an update.
+- `redirect/`: a page for the old server that sends visitors to the new address.
+
+Configuration, deployment and performance tuning are described in [DEVELOPMENT.md](DEVELOPMENT.md) (in Polish).
+
+## Project status
+
+Active: the author's own copy runs at [bezfiltra.beer](https://bezfiltra.beer) and needs a password. Known limits: Polish is the only
+language, everyone shares one password, and recording conversations cannot be switched off.
+
+## License
+
+MIT, see [LICENSE](LICENSE).
+
+Crafted by **NullPointer Studio** · *null safe, fully unchained*
