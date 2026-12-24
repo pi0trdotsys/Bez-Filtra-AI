@@ -1,7 +1,7 @@
 import { motion, AnimatePresence } from 'framer-motion'
 import { useMemo, useState } from 'react'
 import { dateGroup, type Conversation } from '@/lib/conversations'
-import { PlusIcon, ChartIcon, LogoutIcon, PinIcon } from './Icons'
+import { PlusIcon, ChartIcon, LogoutIcon, PinIcon, StudioMark } from './Icons'
 
 interface SidebarProps {
   isOpen: boolean
@@ -189,6 +189,9 @@ export function Sidebar({ isOpen, onClose, conversations, activeId, onSelect, on
           >
             <LogoutIcon size={13} /> Wyloguj
           </button>
+          <p className="flex items-center justify-center gap-2 pt-2.5" style={{fontSize:11,color:'var(--ink-soft)'}}>
+            <StudioMark size={20} /> NullPointer Studio
+          </p>
         </div>
       </motion.aside>
     </>

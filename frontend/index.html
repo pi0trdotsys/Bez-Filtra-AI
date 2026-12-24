@@ -14,12 +14,61 @@
         document.documentElement.setAttribute('data-theme', resolved === 'dark' ? 'dark' : 'light')
       } catch (e) {}
     </script>
+    <style>
+      /* Ekran startowy: znak zakazu zwija się w kropkę i zostaje ikona aplikacji.
+         Włącza go skrypt pod spodem, a gasi sam CSS, więc nie zostanie po błędzie. */
+      #splash { display: none; position: fixed; inset: 0; z-index: 100; background: #F7F4EF; color: #1C1814; --mark: #D9401E; animation: sp-out .16s .74s ease-in both; }
+      [data-theme="dark"] #splash { background: #14110E; color: #F2EDE4; --mark: #E85B33; }
+      #splash.on { display: grid; place-items: center; }
+      .sp-app { position: relative; width: min(42vw, 176px); aspect-ratio: 1; animation: sp-in .2s cubic-bezier(.2, .9, .3, 1.2) both; }
+      .sp-app svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; fill: none; stroke: var(--mark); }
+      .sp-ring { animation: sp-ring .34s .34s ease-out both; }
+      .sp-bar { animation: sp-bar .18s .26s cubic-bezier(.6, 0, .8, .4) both; }
+      .sp-dot { animation: sp-dot .33s .37s ease-out both; }
+      .sp-wave { animation: sp-wave .4s .42s ease-out both; }
+      .sp-studio { position: absolute; bottom: calc(32px + env(safe-area-inset-bottom)); display: flex; align-items: center; gap: 9px; font: 500 13px/1 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; animation: sp-studio .3s .12s ease-out both; }
+      @keyframes sp-out { to { opacity: 0; visibility: hidden; } }
+      @keyframes sp-in { from { opacity: 0; transform: scale(.82); } }
+      @keyframes sp-ring { 45% { transform: scale(1.07); } }
+      @keyframes sp-bar { from { transform: rotate(45deg); } to { transform: rotate(135deg) scaleX(.2); } }
+      @keyframes sp-dot { 0% { opacity: 0; transform: scale(.6); } 1% { opacity: 1; } 50% { transform: scale(1.35); } }
+      @keyframes sp-wave { 0% { opacity: 0; transform: scale(.3); } 20% { opacity: .6; } 100% { opacity: 0; transform: scale(1.5); } }
+      @keyframes sp-studio { from { opacity: 0; transform: translateY(6px); } }
+    </style>
     <link rel="manifest" href="/manifest.webmanifest" />
     <meta name="theme-color" content="#D9401E" />
     <link rel="apple-touch-icon" href="/icons/icon-192.png" />
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23F7F4EF'/%3E%3Ccircle cx='16' cy='16' r='8' fill='none' stroke='%23D9401E' stroke-width='3'/%3E%3Ccircle cx='16' cy='16' r='2.5' fill='%23D9401E'/%3E%3C/svg%3E" />
   </head>
   <body>
+    <div id="splash" aria-hidden="true">
+      <div class="sp-app">
+        <svg class="sp-wave" viewBox="0 0 512 512"><circle cx="256" cy="256" r="181" stroke-width="10" /></svg>
+        <svg class="sp-ring" viewBox="0 0 512 512"><circle cx="256" cy="256" r="153" stroke-width="56" /></svg>
+        <svg class="sp-bar" viewBox="0 0 512 512"><path d="M103 256H409" stroke-width="56" /></svg>
+        <svg class="sp-dot" viewBox="0 0 512 512"><circle cx="256" cy="256" r="22" stroke-width="44" /></svg>
+      </div>
+      <div class="sp-studio">
+        <svg viewBox="136 122 240 180" width="32" height="24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path stroke-width="14" d="M190 130q-22 0-22 22v38q0 22-22 22 22 0 22 22v38q0 22 22 22M322 130q22 0 22 22v38q0 22 22 22-22 0-22 22v38q0 22-22 22" /><path stroke-width="13" d="M204 275V155l104 120V155" /><circle cx="308" cy="285" r="10" fill="currentColor" stroke="none" /></svg>
+        NullPointer Studio
+      </div>
+    </div>
+    <script>
+      // Raz na sesję karty. Aplikacja startuje pod spodem; kliknięcie lub klawisz zamyka ekran od razu.
+      (function () {
+        var splash = document.getElementById('splash')
+        function end() { splash.remove(); removeEventListener('keydown', end, true) }
+        try {
+          if (sessionStorage.getItem('bf-splash')) return end()
+          sessionStorage.setItem('bf-splash', '1')
+        } catch (e) {}
+        if (matchMedia('(prefers-reduced-motion: reduce)').matches) return end()
+        splash.addEventListener('animationend', function (e) { if (e.target === splash) end() })
+        splash.addEventListener('click', end)
+        addEventListener('keydown', end, true)
+        splash.classList.add('on')
+      })()
+    </script>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
       <script>
