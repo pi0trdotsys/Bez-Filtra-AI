@@ -155,10 +155,12 @@ test('kod interfejsu nie ma tekstów poza słownikiem', async () => {
 
 // ── Strony poza Reactem ──────────────────────────────────────────────────
 const PAGES = ['../index.html', '../public/status/index.html', '../../maintenance/index.html', '../../redirect/index.html']
+/** Zawartość znaczników `tag` w naszych własnych stronach (zawsze małymi literami). */
+const inside = (html, tag) => html.split(`<${tag}>`).slice(1).map(part => part.split(`</${tag}>`)[0])
 
 test('statyczne strony wybierają język tą samą regułą co aplikacja', () => {
   for (const page of PAGES) {
-    const script = [...read(page).matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => m[1]).find(s => s.includes("'bf-lang'"))
+    const script = inside(read(page), 'script').find(s => s.includes("'bf-lang'"))
     for (const [stored, browser, blocked] of [[null, 'pl-PL'], [null, 'en-US'], [null, 'de'], ['en', 'pl'], ['pl', 'en'], ['x', 'pl'], ['en', 'pl', true]]) {
       const html = { lang: 'en' }
       vm.runInNewContext(script, {
@@ -179,8 +181,8 @@ test('statyczne strony: każdy tekst ma parę pl/en, a polski jest tylko w czę�
     assert.ok(texts('pl').length > 0 && texts('pl').every(Boolean) && texts('en').every(Boolean), page)
     assert.equal(texts('pl').length, texts('en').length, page)
     for (const text of texts('en')) assert.doesNotMatch(text, POLISH, page)
-    const rest = html
-      .replace(/<(script|style)[\s\S]*?<\/\1>/g, '').replace(/<(\w+)[^>]*data-lang="pl"[^>]*>[\s\S]*?<\/\1>/g, '')
+    const allowed = [...inside(html, 'script'), ...inside(html, 'style'), ...texts('pl')]
+    const rest = allowed.reduce((left, part) => left.split(part).join(''), html)
     assert.doesNotMatch(rest, POLISH, page)
   }
   const [, pl, en] = read('../public/status/index.html').match(/pl: (\{.*?\}),\s*en: (\{.*?\})/s)
