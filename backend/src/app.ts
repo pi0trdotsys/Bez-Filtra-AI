@@ -375,7 +375,9 @@ app.post('/api/chat', requireAuth, async (req, res) => {
           `odpowiedź ${genTok} tok / ${genSec.toFixed(2)}s | ${tps} tok/s`
         )
         log(`📊 ${summary}`)
-        await logConversation({
+        // Bez await (logConversation nigdy nie rzuca): zawieszony Postgres nie może
+        // wstrzymać [DONE], na które front czeka z odblokowaniem pola tekstowego.
+        void logConversation({
           ts: new Date().toISOString(),
           ip: req.ip,
           model: activeModel,
@@ -398,7 +400,7 @@ app.post('/api/chat', requireAuth, async (req, res) => {
       // Użytkownik kliknął stop / zamknął kartę - to nie jest błąd, tylko
       // oczekiwane przerwanie zapytania do Ollamy (aborter powyżej).
       log(`⏹ przerwano przez klienta po ${Date.now() - started}ms`)
-      await logConversation({
+      void logConversation({
         ts: new Date().toISOString(),
         ip: req.ip,
         model: activeModel,
@@ -409,7 +411,7 @@ app.post('/api/chat', requireAuth, async (req, res) => {
     } else {
       const errMsg = err instanceof Error ? err.message : String(err)
       log(`✗ Ollama error po ${Date.now() - started}ms: ${errMsg}`)
-      await logConversation({
+      void logConversation({
         ts: new Date().toISOString(),
         ip: req.ip,
         model: activeModel,

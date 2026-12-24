@@ -116,3 +116,9 @@ test('długa rozmowa powyżej 100 kB nadal przechodzi', async () => {
   assert.equal(res.status, 200)
   assert.equal(sseEvents(await res.text()).at(-1), '[DONE]')
 })
+
+test('zawieszona baza nie wstrzymuje zakończenia odpowiedzi', async () => {
+  t.query.mock.mockImplementationOnce(() => new Promise(() => {}), 0)
+  const res = await t.request('/api/chat', { token, body: { messages: [user('hej')] }, signal: AbortSignal.timeout(2000) })
+  assert.equal(sseEvents(await res.text()).at(-1), '[DONE]')
+})
