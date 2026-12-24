@@ -122,7 +122,7 @@ app.use('/api/', limiter)
 const TOKEN_TTL = '30d'
 
 app.post('/api/token', (req, res) => {
-  const { password } = req.body as { password: string }
+  const { password } = (req.body ?? {}) as { password?: unknown }
   if (password !== ACCESS_PASSWORD) {
     res.status(401).json({ error: 'Nieprawidłowe hasło' })
     return
@@ -168,7 +168,7 @@ const adminLoginLimiter = rateLimit({
 })
 
 app.post('/api/admin/login', requireAuth, adminLoginLimiter, (req, res) => {
-  const { pin } = req.body as { pin?: string }
+  const { pin } = (req.body ?? {}) as { pin?: unknown }
   if (!ADMIN_PIN) {
     res.status(503).json({ error: 'Panel admina nie jest skonfigurowany (brak ADMIN_PIN w .env)' })
     return
@@ -225,12 +225,24 @@ app.get('/api/admin/stats', requireAdmin, async (_req, res) => {
   }
 })
 
+interface ChatRequest {
+  messages: { role: string; content: string }[]
+  model?: string
+  system?: string
+}
+
+const isChatRequest = (body: any): body is ChatRequest =>
+  Array.isArray(body?.messages) &&
+  body.messages.every((m: any) => typeof m?.role === 'string' && typeof m.content === 'string') &&
+  (body.model === undefined || typeof body.model === 'string')
+
 app.post('/api/chat', requireAuth, async (req, res) => {
-  const { messages, model = DEFAULT_MODEL, system } = req.body as {
-    messages: { role: string; content: string }[]
-    model?: string
-    system?: string
+  // Express 5 zostawia req.body === undefined, gdy żądanie nie niesie JSON-a.
+  if (!isChatRequest(req.body)) {
+    res.status(400).json({ error: 'Nieprawidłowe zapytanie' })
+    return
   }
+  const { messages, model = DEFAULT_MODEL, system } = req.body
 
   res.setHeader('Content-Type', 'text/event-stream')
   res.setHeader('Cache-Control', 'no-cache')
@@ -408,8 +420,8 @@ app.post('/api/chat', requireAuth, async (req, res) => {
 })
 
 app.post('/api/title', requireAuth, async (req, res) => {
-  const { text } = req.body as { text?: string }
-  const q = (text ?? '').trim()
+  const { text } = (req.body ?? {}) as { text?: unknown }
+  const q = typeof text === 'string' ? text.trim() : ''
   if (!q) { res.status(400).json({ error: 'Brak tekstu' }); return }
   try {
     const resp = await ollama.chat({
