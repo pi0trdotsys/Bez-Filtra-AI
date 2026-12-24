@@ -233,6 +233,17 @@ export function AutoIcon({ size = 15 }: { size?: number }) {
   )
 }
 
+/** Znak NullPointer Studio (proporcje 4:3). */
+export function StudioMark({ size = 20 }: { size?: number }) {
+  return (
+    <svg width={size} height={size * 0.75} viewBox="136 122 240 180" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path strokeWidth="14" d="M190 130q-22 0-22 22v38q0 22-22 22 22 0 22 22v38q0 22 22 22M322 130q22 0 22 22v38q0 22 22 22-22 0-22 22v38q0 22-22 22" />
+      <path strokeWidth="13" d="M204 275V155l104 120V155" />
+      <circle cx="308" cy="285" r="10" fill="currentColor" stroke="none" />
+    </svg>
+  )
+}
+
 export function PinIcon({ size = 12 }: { size?: number }) {
   return <Svg size={size}><path d="M12 17v5" /><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7h1a2 2 0 0 0 0-4H8a2 2 0 0 0 0 4h1z" /></Svg>
 }

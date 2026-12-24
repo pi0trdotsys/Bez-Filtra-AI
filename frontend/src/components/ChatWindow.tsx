@@ -36,6 +36,10 @@ const formatTime = (ms: number) => {
   return `${m}:${s.toString().padStart(2, '0')}`
 }
 
+// Akcje w nagłówku: poniżej 1024 px same ikony, bo z podpisami nie mieszczą się
+// obok wyboru modelu (telefon) ani obok panelu rozmów (tablet).
+const HEADER_ACTION = 'flex items-center justify-center gap-1 flex-shrink-0 w-[30px] h-[30px] lg:w-auto lg:h-auto text-xs [&>svg]:size-[15px] lg:[&>svg]:size-[13px]'
+
 const formatTokens = (n: number) => (n >= 1000 ? `${(n / 1000).toFixed(1)}k` : `${n}`)
 
 // Polska odmiana słowa "token"
@@ -391,7 +395,7 @@ export function ChatWindow({ onLogout }: { onLogout: () => void }) {
           className="flex items-center justify-between gap-2 px-3 sm:px-4 py-3 flex-shrink-0"
           style={{borderBottom:'1px solid var(--border)',background:'var(--surface)'}}
         >
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 flex-shrink-0">
             <button
               onClick={() => setSidebarOpen(true)}
               className="md:hidden flex flex-col gap-1 p-1"
@@ -421,7 +425,7 @@ export function ChatWindow({ onLogout }: { onLogout: () => void }) {
           </div>
 
           {/* Picker modelu */}
-          <div className="relative">
+          <div className="relative min-w-0">
             {/* Puls potwierdzenia - pierścień wychodzi z przycisku i gaśnie,
                 dokładnie stąd bierze się reszta efektu (ModelSwitchFX). */}
             <motion.span
@@ -434,7 +438,7 @@ export function ChatWindow({ onLogout }: { onLogout: () => void }) {
             />
             <button
               onClick={() => setModelPickerOpen(o => !o)}
-              className="flex items-center gap-2 text-xs rounded-full pl-3 pr-2.5 py-1.5"
+              className="flex items-center gap-2 max-w-full text-xs rounded-full pl-3 pr-2.5 py-1.5"
               style={{background:'var(--surface)',border:'1px solid var(--border-strong)',color:'var(--ink)',transition:'border-color 0.3s ease'}}
             >
               <motion.span
@@ -442,7 +446,8 @@ export function ChatWindow({ onLogout }: { onLogout: () => void }) {
                 transition={{ duration: 1.2, repeat: health.status === 'checking' ? Infinity : 0 }}
                 style={{display:'inline-block',width:7,height:7,borderRadius:'50%',background:statusColor,flexShrink:0}}
               />
-              <span style={{fontWeight:500,whiteSpace:'nowrap',display:'inline-flex',alignItems:'center',gap:6}}><ModelIcon name={describeModel(selectedModel).icon} size={16} color={`rgb(${describeModel(selectedModel).accentRgb})`} /> {describeModel(selectedModel).label}</span>
+              <ModelIcon name={describeModel(selectedModel).icon} size={16} color={`rgb(${describeModel(selectedModel).accentRgb})`} style={{flexShrink:0,marginRight:-2}} />
+              <span className="truncate" style={{fontWeight:500}}>{describeModel(selectedModel).label}</span>
               <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" style={{opacity:0.5,flexShrink:0}}>
                 <polyline points="6 9 12 15 18 9"/>
               </svg>
@@ -454,7 +459,7 @@ export function ChatWindow({ onLogout }: { onLogout: () => void }) {
                   <motion.div
                     initial={{opacity:0,y:-6,scale:0.97}} animate={{opacity:1,y:0,scale:1}} exit={{opacity:0,y:-6,scale:0.97}}
                     transition={{type:'spring',stiffness:340,damping:28}}
-                    className="absolute left-1/2 z-40 mt-2 rounded-xl overflow-hidden"
+                    className="absolute left-0 lg:left-1/2 z-40 mt-2 rounded-xl overflow-hidden"
                     style={{
                       top:'100%', transform:'translateX(-50%)', minWidth:260,
                       background:'var(--surface)',
@@ -496,11 +501,11 @@ export function ChatWindow({ onLogout }: { onLogout: () => void }) {
             </AnimatePresence>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-1.5 lg:gap-3 flex-shrink-0">
             <button
               type="button"
               onClick={handleToggleTheme}
-              className="flex items-center justify-center rounded-lg"
+              className="flex items-center justify-center flex-shrink-0 rounded-lg"
               style={{ width: 30, height: 30, color: 'var(--ink-soft)', border: '1px solid var(--border)' }}
               title={theme === 'light' ? 'Motyw: jasny (kliknij: ciemny)' : theme === 'dark' ? 'Motyw: ciemny (kliknij: auto)' : 'Motyw: auto (kliknij: jasny)'}
               aria-label="Przełącz motyw"
@@ -509,7 +514,7 @@ export function ChatWindow({ onLogout }: { onLogout: () => void }) {
             </button>
             {sessionTokens > 0 && (
               <span
-                className="hidden sm:flex items-center gap-2 text-xs"
+                className="hidden min-[1200px]:flex items-center gap-2 text-xs whitespace-nowrap"
                 style={{color:'var(--ink-faint)',fontFamily:'ui-monospace,monospace'}}
                 title={`Sesja: ${formatTokens(sessionTokens)} tok · ${(sessionEnergyKWh*1000).toFixed(1)} Wh · ${(sessionWaterL*1000).toFixed(0)} ml`}
               >
@@ -520,7 +525,7 @@ export function ChatWindow({ onLogout }: { onLogout: () => void }) {
             )}
             {health.gpuPercent !== null && (
               <span
-                className="hidden md:flex items-center gap-1.5 text-xs rounded-full px-2.5 py-1"
+                className="hidden lg:flex items-center gap-1.5 text-xs rounded-full px-2.5 py-1 whitespace-nowrap"
                 style={{background:'var(--surface-2)',border:'1px solid var(--border)',fontFamily:'ui-monospace,monospace'}}
                 title={`GPU: ${health.vramMB} MB · CPU: ${health.cpuPercent}%`}
               >
@@ -532,7 +537,7 @@ export function ChatWindow({ onLogout }: { onLogout: () => void }) {
             {health.modelLoading && (
               <motion.span
                 animate={{opacity:[0.5,1,0.5]}} transition={{duration:1.4,repeat:Infinity}}
-                className="hidden md:flex items-center gap-1.5 text-xs rounded-full px-2.5 py-1"
+                className="hidden lg:flex items-center gap-1.5 text-xs rounded-full px-2.5 py-1 whitespace-nowrap"
                 style={{background:'#FBF0D9',border:'1px solid #EFD9A7',color:'#B7791F'}}
               >
                 Ładowanie modelu…
@@ -540,22 +545,30 @@ export function ChatWindow({ onLogout }: { onLogout: () => void }) {
             )}
             <button
               onClick={handleExport}
-              className="text-xs flex items-center gap-1"
+              className={HEADER_ACTION}
               style={{color:'var(--ink-faint)'}}
               title="Eksportuj rozmowę do Markdown"
+              aria-label="Eksport"
             >
-              <ExportIcon size={13} /> Eksport
+              <ExportIcon /> <span className="hidden lg:inline">Eksport</span>
             </button>
             <button
               onClick={() => setShowPersona(true)}
-              className="text-xs flex items-center gap-1"
+              className={HEADER_ACTION}
               style={{color: activeConv?.systemPrompt ? 'var(--accent)' : 'var(--ink-faint)'}}
               title="Ustaw personę"
+              aria-label="Persona"
             >
-              <SlidersIcon size={13} /> Persona{activeConv?.systemPrompt ? ' •' : ''}
+              <SlidersIcon /> <span className="hidden lg:inline">Persona{activeConv?.systemPrompt ? ' •' : ''}</span>
             </button>
-            <button onClick={clearMessages} className="text-xs flex items-center gap-1" style={{color:'var(--ink-faint)'}}>
-              <TrashIcon size={13} /> Wyczyść
+            <button
+              onClick={clearMessages}
+              className={HEADER_ACTION}
+              style={{color:'var(--ink-faint)'}}
+              title="Wyczyść rozmowę"
+              aria-label="Wyczyść"
+            >
+              <TrashIcon /> <span className="hidden lg:inline">Wyczyść</span>
             </button>
           </div>
         </div>
