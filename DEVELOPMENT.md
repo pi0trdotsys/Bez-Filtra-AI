@@ -114,3 +114,22 @@ ingress:
   - hostname: twoja-domena.com
     service: http://localhost:5173
   - service: http_status:404
+EOF
+
+sudo cloudflared --config ~/.cloudflared/config.yml service install
+sudo systemctl enable --now cloudflared
+```
+
+---
+
+## Logi
+
+Backend zapisuje każdą rozmowę w tabeli `conversation_logs` w Postgresie: pełne pytanie i odpowiedź, adres IP, model, czas i statystyki. Co z tego wynika dla użytkowników i jak usunąć wpisy, opisuje sekcja [Prywatność](README.md#prywatność) w README.
+
+```bash
+# Ostatnie 20 rozmów
+docker compose exec postgres psql -U aichat -d aichat \
+  -c "SELECT ts, model, left(question,60) AS question, tps FROM conversation_logs ORDER BY ts DESC LIMIT 20;"
+```
+
+Historię z dawnego pliku `logs/conversations.jsonl` przenosi jednorazowo `./migrate-logs-to-postgres.sh`.

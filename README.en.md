@@ -34,7 +34,7 @@ No filters. No taboo topics. No data in the cloud.
 
 ## What is this?
 
-**Bez Filtra** ("No Filter" in Polish) is a self-hosted interface for language models (LLMs) running locally through [Ollama](https://ollama.ai). It runs on your own server, never sends any data to third-party services, and puts no restrictions on what you can talk about.
+**Bez Filtra** ("No Filter" in Polish) is a self-hosted interface for language models (LLMs) running locally through [Ollama](https://ollama.ai). It runs on your own server, never sends any data to third-party services, and puts no restrictions on what you can talk about. It does store the conversations on that server, together with the IP address: see [Privacy](#privacy).
 
 Think of it as a private ChatGPT - but with no censorship, no third-party logins, and no per-token fees.
 
@@ -44,7 +44,7 @@ Think of it as a private ChatGPT - but with no censorship, no third-party logins
 
 - 🧠 **Any number of models** - the picker shows every model actually pulled in Ollama, not just two built-in ones
 - 🎨 **Per-model accent color** - a subtle theme (violet/pink/red/amber...) shifts with whichever model you pick
-- 💬 **Conversation history** - persistent, stored locally in the browser
+- 💬 **Conversation history** - persistent, stored in the browser (the server keeps its own copy, see [Privacy](#privacy))
 - 🎭 **Personas** - custom system prompts per conversation
 - ⌨️ **Command Palette** (Cmd+K) - quick switching between models and conversations
 - 📊 **Live stats** - token counter, tok/s, real-time energy and water usage
@@ -58,6 +58,24 @@ Think of it as a private ChatGPT - but with no censorship, no third-party logins
 
 ---
 
+## Privacy
+
+The models and the database run on the server where you install the app. It uses no third-party APIs, no analytics and no ads. **The server does record every conversation**, though, and there is no setting that turns this off:
+
+| What is stored | Where | For how long |
+|---|---|---|
+| the full question and answer (also an interrupted one), IP address, time, model, statistics | the `conversation_logs` table in Postgres | until you delete it by hand |
+| the IP address of every request and the first 80 characters of the question | the log of the `ai-backend` container | depends on your Docker log settings |
+| the conversation history you see in the app | browser storage (`localStorage`) | until you delete the conversation in the app |
+
+- **Who can read it:** anyone with access to the server, and anyone who knows both the chat password and `ADMIN_PIN` (the admin panel in the app). Without `ADMIN_PIN` the panel is off, but the recording still happens.
+- **Deleting a conversation in the app** removes it from the browser only. The copy in the database stays.
+- **Deleting from the database:** `./clean-logs.sh` removes entries that match a pattern, but first saves a copy of the whole table in `logs/` (delete that file too if the content has to go). `docker compose exec postgres psql -U aichat -d aichat -c "TRUNCATE conversation_logs;"` removes everything.
+- **Cloudflare Tunnel:** if you publish the app through a tunnel, the traffic passes through Cloudflare's network.
+- **Sharing the chat with other people?** Tell them that conversations are recorded. The app itself does not say so.
+
+---
+
 ## Tech stack
 
 | Layer | Technology |
@@ -66,7 +84,7 @@ Think of it as a private ChatGPT - but with no censorship, no third-party logins
 | **Backend** | Node.js + Express + TypeScript |
 | **AI** | Ollama (local LLM) |
 | **Infra** | Docker Compose + Cloudflare Tunnel + nginx |
-| **Auth** | JWT + bcrypt |
+| **Auth** | JWT |
 
 ---
 
@@ -202,7 +220,7 @@ The script pulls new code, stashes local changes as a backup, and rebuilds the s
 | Service | Port | Access |
 |--------|------|------------|
 | Frontend | 5173 | public (through Cloudflare) |
-| Backend | 3001 | local only |
+| Backend | 3001 | published on the host, so also reachable from your local network |
 | Ollama | 11434 | local only |
 | Postgres | 5432 | Docker network only (no host port mapping) |
 
@@ -210,7 +228,7 @@ The script pulls new code, stashes local changes as a backup, and rebuilds the s
 
 ## Logs
 
-Conversations + stats (tokens, tok/s, energy and water usage) go into a `conversation_logs` table in Postgres instead of files on disk - much easier to filter, aggregate, and build stats on top of.
+Conversations (full questions and answers with the IP address, see [Privacy](#privacy)) and stats (tokens, tok/s, energy and water usage) go into a `conversation_logs` table in Postgres instead of files on disk - much easier to filter, aggregate, and build stats on top of.
 
 ```bash
 # Last 20 conversations

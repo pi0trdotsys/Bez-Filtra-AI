@@ -38,7 +38,7 @@ W pełni prywatny, lokalny asystent AI bez żadnej cenzury.
 
 ## Co to jest?
 
-**Bez Filtra** to samodzielnie hostowany interfejs do modeli językowych (LLM) uruchamianych lokalnie przez [Ollama](https://ollama.com). Działa na własnym serwerze, nie wysyła żadnych danych do zewnętrznych serwisów i nie nakłada żadnych ograniczeń na tematy rozmów.
+**Bez Filtra** to samodzielnie hostowany interfejs do modeli językowych (LLM) uruchamianych lokalnie przez [Ollama](https://ollama.com). Działa na własnym serwerze, nie wysyła żadnych danych do zewnętrznych serwisów i nie nakłada żadnych ograniczeń na tematy rozmów. Rozmowy zapisuje jednak na tym serwerze, razem z adresem IP - szczegóły w sekcji [Prywatność](#prywatność).
 
 Pomyśl o tym jak o prywatnym ChatGPT - ale bez cenzury, bez logowania do zewnętrznych serwisów i bez opłat za tokeny.
 
@@ -47,7 +47,7 @@ Pomyśl o tym jak o prywatnym ChatGPT - ale bez cenzury, bez logowania do zewnę
 ## Funkcje
 
 - **Bez cenzury** - abliterowane modele (Qwen3, Dolphin, DeepSeek, Bielik...) bez odmów i moralizowania
-- **W pełni lokalnie** - zero chmury, zero śledzenia, Twoje dane zostają u Ciebie
+- **W pełni lokalnie** - model i baza działają na Twoim serwerze, bez zewnętrznych API i bez analityki (co serwer zapisuje: [Prywatność](#prywatność))
 - **Dowolne modele** - picker pokazuje każdy model pobrany w Ollamie
 - **Model per rozmowa** - każda konwersacja pamięta swój model
 - **Jasny / ciemny / auto motyw** - przełącznik z zapamiętywaniem wyboru
@@ -59,6 +59,24 @@ Pomyśl o tym jak o prywatnym ChatGPT - ale bez cenzury, bez logowania do zewnę
 - **Live stats** - tokeny, tok/s, energia i woda w czasie rzeczywistym
 - **PWA** - instalowalna aplikacja + osobna strona statusu
 - **Markdown** - tabele, kod, listy renderowane natywnie
+
+---
+
+## Prywatność
+
+Modele i baza działają na serwerze, na którym uruchomisz aplikację. Nie ma w niej zewnętrznych API, analityki ani reklam. **Serwer zapisuje jednak każdą rozmowę** i nie ma ustawienia, które to wyłącza:
+
+| Co jest zapisywane | Gdzie | Jak długo |
+|---|---|---|
+| pełna treść pytania i odpowiedzi (także przerwanej), adres IP, czas, model, statystyki | tabela `conversation_logs` w Postgresie | do ręcznego usunięcia |
+| adres IP przy każdym żądaniu i pierwsze 80 znaków pytania | log kontenera `ai-backend` | zależnie od ustawień logów Dockera |
+| historia rozmów widoczna w aplikacji | pamięć przeglądarki (`localStorage`) | do usunięcia rozmowy w aplikacji |
+
+- **Kto to widzi:** osoba z dostępem do serwera oraz każdy, kto zna hasło do czatu i `ADMIN_PIN` (panel admina w aplikacji). Bez ustawionego `ADMIN_PIN` panel jest wyłączony, ale zapis działa dalej.
+- **Usunięcie rozmowy w aplikacji** kasuje ją tylko w przeglądarce. Kopia w bazie zostaje.
+- **Kasowanie z bazy:** `./clean-logs.sh` usuwa wpisy pasujące do wzorca, a wcześniej zapisuje kopię całej tabeli w `logs/` (jeśli treść ma zniknąć, usuń też ten plik). Wszystko naraz usuwa `docker compose exec postgres psql -U aichat -d aichat -c "TRUNCATE conversation_logs;"`.
+- **Cloudflare Tunnel:** jeśli wystawiasz aplikację przez tunel, ruch przechodzi przez sieć Cloudflare.
+- **Udostępniasz czat innym?** Powiedz im, że rozmowy są zapisywane. Aplikacja sama o tym nie informuje.
 
 ---
 
@@ -89,7 +107,7 @@ cp .env.example .env     # uzupełnij wartości
 
 ## Modele
 
-Domyślnie serwis używa **`huihui_ai/qwen3-abliterated:8b`** (Q4_K_M, 5 GB) - najlepszy balans jakości do szybkości na CPU. Jako awaryjny mniejszy model ustawiony jest `huihui_ai/qwen3-abliterated:4b` (2.5 GB).
+Polecany model to **`huihui_ai/qwen3-abliterated:8b`** (Q4_K_M, 5 GB) - najlepszy balans jakości do szybkości na CPU. Ustaw go w `.env` jako `DEFAULT_MODEL`; bez tej zmiennej `docker-compose.yml` wybiera `huihui_ai/qwen2.5-abliterate:7b`. Mniejszy model awaryjny, np. `huihui_ai/qwen3-abliterated:4b` (2.5 GB), włącza zmienna `FALLBACK_MODEL`, którą trzeba przekazać backendowi w `docker-compose.override.yml`.
 
 Picker w aplikacji pokazuje **każdy model faktycznie pobrany w Ollamie** - wystarczy `ollama pull <model>` i pojawia się w UI automatycznie, bez zmian w kodzie.
 
