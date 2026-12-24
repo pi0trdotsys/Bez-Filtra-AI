@@ -4,6 +4,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
+    "test": "node --test --test-timeout=30000 test/*.test.mjs",
     "lint": "eslint .",
     "preview": "vite preview"
   },
