@@ -538,7 +538,11 @@ app.use((err: any, req: express.Request, res: express.Response, next: express.Ne
 // backend nie zaczynał nasłuchiwać nawet przez ~70s serii retry, co wywalało
 // health-check w redeploy.sh, mimo że sam czat był całkowicie sprawny.)
 export function startServer(port = 3001) {
-  const server = app.listen(port, () => console.log(`Backend działa na porcie ${port}`))
+  // Express 5 woła ten callback także przy błędzie nasłuchu (np. zajęty port)
+  const server = app.listen(port, err => {
+    if (err) throw err
+    console.log(`Backend działa na porcie ${port}`)
+  })
 
   // Brak limitów czasu - każde zapytanie musi otrzymać odpowiedź, choćby po kilku minutach
   server.requestTimeout = 0
