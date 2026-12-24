@@ -22,14 +22,15 @@ W pełni prywatny, lokalny asystent AI bez żadnej cenzury.
 <div align="center">
 <table>
 <tr>
-<td align="center"><img src="docs/screenshot-login.svg" width="230"/><br/><sub>Ekran logowania</sub></td>
-<td align="center"><img src="docs/screenshot-chat.svg" width="410"/><br/><sub>Interfejs czatu (jasny motyw)</sub></td>
-<td align="center"><img src="docs/screenshot-model-picker.svg" width="230"/><br/><sub>Picker modelu</sub></td>
+<td align="center"><img src="docs/screenshot-chat.png" width="390" alt="Rozmowa w jasnym motywie: odpowiedź z tabelą i statystykami, z boku lista rozmów"/><br/><sub>Rozmowa (jasny motyw)</sub></td>
+<td align="center"><img src="docs/screenshot-chat-dark.png" width="390" alt="Rozmowa w ciemnym motywie: odpowiedź z blokiem kodu w Pythonie"/><br/><sub>Rozmowa (ciemny motyw)</sub></td>
 </tr>
+</table>
+<table>
 <tr>
-<td align="center"><img src="docs/screenshot-status.svg" width="230"/><br/><sub>Strona statusu (PWA)</sub></td>
-<td align="center"><img src="docs/screenshot-chat-dark.svg" width="410"/><br/><sub>Interfejs czatu (ciemny motyw)</sub></td>
-<td></td>
+<td align="center"><img src="docs/screenshot-login.png" width="160" alt="Ekran logowania z polem na hasło"/><br/><sub>Logowanie (telefon)</sub></td>
+<td align="center"><img src="docs/screenshot-model-picker.png" width="420" alt="Rozwinięta lista modeli z krótkimi opisami"/><br/><sub>Wybór modelu</sub></td>
+<td align="center"><img src="docs/screenshot-status.png" width="160" alt="Strona statusu: usługa działa, model załadowany, obciążenie i pamięć"/><br/><sub>Strona statusu (PWA)</sub></td>
 </tr>
 </table>
 </div>

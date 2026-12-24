@@ -23,9 +23,15 @@ No filters. No taboo topics. No data in the cloud.
 <div align="center">
 <table>
 <tr>
-<td align="center"><img src="docs/screenshot-login.svg" width="240"/><br/><sub>Login screen</sub></td>
-<td align="center"><img src="docs/screenshot-chat.svg" width="420"/><br/><sub>Chat interface with table and stats</sub></td>
-<td align="center"><img src="docs/screenshot-model-picker.svg" width="240"/><br/><sub>Model picker</sub></td>
+<td align="center"><img src="docs/screenshot-chat.png" width="390" alt="Chat in the light theme: an answer with a table and stats, conversation list on the side"/><br/><sub>Chat (light theme)</sub></td>
+<td align="center"><img src="docs/screenshot-chat-dark.png" width="390" alt="Chat in the dark theme: an answer with a Python code block"/><br/><sub>Chat (dark theme)</sub></td>
+</tr>
+</table>
+<table>
+<tr>
+<td align="center"><img src="docs/screenshot-login.png" width="160" alt="Login screen with a password field"/><br/><sub>Login (phone)</sub></td>
+<td align="center"><img src="docs/screenshot-model-picker.png" width="420" alt="Open list of models with short descriptions"/><br/><sub>Model picker</sub></td>
+<td align="center"><img src="docs/screenshot-status.png" width="160" alt="Status page: service up, model loaded, load and memory"/><br/><sub>Status page (PWA)</sub></td>
 </tr>
 </table>
 </div>
