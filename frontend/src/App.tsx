@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { LoginScreen } from '@/components/LoginScreen'
 import { ChatWindow } from '@/components/ChatWindow'
 import { setUnauthorizedHandler, refreshToken } from '@/lib/session'
+import { t, useLanguage } from '@/lib/i18n'
 
 // Jak często odświeżamy token w tle, dopóki appka jest otwarta (sliding
 // expiration - patrz TOKEN_TTL w backend/src/index.ts). Nie musi być często:
@@ -9,10 +10,11 @@ import { setUnauthorizedHandler, refreshToken } from '@/lib/session'
 const REFRESH_INTERVAL_MS = 12 * 60 * 60 * 1000
 
 export default function App() {
+  useLanguage() // zmiana języka odświeża całe drzewo
   const [isAuthenticated, setIsAuthenticated] = useState(
     () => !!localStorage.getItem('token')
   )
-  const [sessionNotice, setSessionNotice] = useState<string | null>(null)
+  const [sessionExpired, setSessionExpired] = useState(false)
 
   const handleLogout = () => {
     localStorage.removeItem('token')
@@ -26,7 +28,7 @@ export default function App() {
     setUnauthorizedHandler(() => {
       localStorage.removeItem('token')
       setIsAuthenticated(false)
-      setSessionNotice('Twoja sesja wygasła - zaloguj się ponownie.')
+      setSessionExpired(true)
     })
     return () => setUnauthorizedHandler(null)
   }, [])
@@ -50,8 +52,8 @@ export default function App() {
     ? <ChatWindow onLogout={handleLogout} />
     : (
       <LoginScreen
-        notice={sessionNotice}
-        onLogin={() => { setSessionNotice(null); setIsAuthenticated(true) }}
+        notice={sessionExpired ? t('login.sessionExpired') : null}
+        onLogin={() => { setSessionExpired(false); setIsAuthenticated(true) }}
       />
     )
 }

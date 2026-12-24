@@ -131,6 +131,10 @@ export function LogoutIcon({ size = 14 }: { size?: number }) {
   return <Svg size={size}><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /><path d="M16 17l5-5-5-5" /><path d="M21 12H9" /></Svg>
 }
 
+export function GlobeIcon({ size = 14 }: { size?: number }) {
+  return <Svg size={size}><circle cx="12" cy="12" r="9" /><path d="M3 12h18" /><path d="M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z" /></Svg>
+}
+
 export function UserIcon({ size = 15 }: { size?: number }) {
   return <Svg size={size}><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" /></Svg>
 }

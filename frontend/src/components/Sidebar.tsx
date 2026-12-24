@@ -1,6 +1,8 @@
 import { motion, AnimatePresence } from 'framer-motion'
 import { useMemo, useState } from 'react'
-import { dateGroup, type Conversation } from '@/lib/conversations'
+import { dateGroup, displayTitle, UNTITLED, type Conversation } from '@/lib/conversations'
+import { t, useLanguage } from '@/lib/i18n'
+import { LanguageSwitch } from './LanguageSwitch'
 import { PlusIcon, ChartIcon, LogoutIcon, PinIcon, StudioMark } from './Icons'
 
 interface SidebarProps {
@@ -18,6 +20,7 @@ interface SidebarProps {
 }
 
 export function Sidebar({ isOpen, onClose, conversations, activeId, onSelect, onNew, onDelete, onRename, onTogglePin, onLogout, onOpenAdmin }: SidebarProps) {
+  const { lang } = useLanguage()
   const [editingId, setEditingId] = useState<string | null>(null)
   const [draft, setDraft] = useState('')
 
@@ -26,7 +29,7 @@ export function Sidebar({ isOpen, onClose, conversations, activeId, onSelect, on
     const sorted = [...conversations].sort((a, b) => b.updatedAt - a.updatedAt)
     const out: { label: string; items: Conversation[] }[] = []
     const pinned = sorted.filter(c => c.pinned)
-    if (pinned.length) out.push({ label: 'Przypięte', items: pinned })
+    if (pinned.length) out.push({ label: t('chat.pinned'), items: pinned })
     for (const c of sorted.filter(c => !c.pinned)) {
       const label = dateGroup(c.updatedAt)
       let g = out.find(x => x.label === label)
@@ -34,12 +37,13 @@ export function Sidebar({ isOpen, onClose, conversations, activeId, onSelect, on
       g.items.push(c)
     }
     return out
-  }, [conversations])
+  }, [conversations, lang])
 
   const commitRename = () => {
     if (editingId) {
-      const t = draft.trim()
-      if (t) onRename(editingId, t)
+      const title = draft.trim()
+      // Niezmieniona nazwa domyślna zostaje domyślną, więc nadal dostanie tytuł od modelu
+      if (title) onRename(editingId, title === t('chat.new') ? UNTITLED : title)
     }
     setEditingId(null)
   }
@@ -85,13 +89,13 @@ export function Sidebar({ isOpen, onClose, conversations, activeId, onSelect, on
             className="w-full flex items-center gap-2 text-xs rounded-lg px-3 py-2 transition-colors"
             style={{background:'var(--surface-2)',border:'1px solid var(--border)',color:'var(--ink-soft)'}}
           >
-            <PlusIcon size={13} /> Nowa rozmowa
+            <PlusIcon size={13} /> {t('chat.new')}
           </button>
         </div>
 
         <div className="flex-1 overflow-y-auto p-2 flex flex-col gap-2">
           {conversations.length === 0 && (
-            <p className="text-xs text-center mt-4" style={{color:'var(--ink-faint)'}}>Brak rozmów</p>
+            <p className="text-xs text-center mt-4" style={{color:'var(--ink-faint)'}}>{t('chat.none')}</p>
           )}
           {groups.map(group => (
             <div key={group.label} className="flex flex-col gap-0.5">
@@ -126,7 +130,7 @@ export function Sidebar({ isOpen, onClose, conversations, activeId, onSelect, on
                           style={{color:'var(--ink)',borderBottom:'1px solid var(--accent)'}}
                         />
                       ) : (
-                        <p className="text-xs truncate" style={{color:'var(--ink-soft)'}}>{c.title}</p>
+                        <p className="text-xs truncate" style={{color:'var(--ink-soft)'}}>{displayTitle(c.title)}</p>
                       )}
                     </div>
                     {editingId !== c.id && (
@@ -134,7 +138,7 @@ export function Sidebar({ isOpen, onClose, conversations, activeId, onSelect, on
                         <button
                           type="button"
                           onClick={e => { e.stopPropagation(); onTogglePin(c.id) }}
-                          aria-label={c.pinned ? 'Odepnij' : 'Przypnij'}
+                          aria-label={c.pinned ? t('chat.unpin') : t('chat.pin')}
                           className="flex items-center justify-center rounded-md"
                           style={{width:20,height:20,color:c.pinned ? 'var(--accent)' : 'var(--ink-faint)'}}
                         >
@@ -142,8 +146,8 @@ export function Sidebar({ isOpen, onClose, conversations, activeId, onSelect, on
                         </button>
                         <button
                           type="button"
-                          onClick={e => { e.stopPropagation(); setEditingId(c.id); setDraft(c.title) }}
-                          aria-label="Zmień nazwę"
+                          onClick={e => { e.stopPropagation(); setEditingId(c.id); setDraft(displayTitle(c.title)) }}
+                          aria-label={t('chat.rename')}
                           className="flex items-center justify-center rounded-md"
                           style={{width:20,height:20,color:'var(--ink-faint)'}}
                         >
@@ -154,7 +158,7 @@ export function Sidebar({ isOpen, onClose, conversations, activeId, onSelect, on
                         <button
                           type="button"
                           onClick={e => { e.stopPropagation(); onDelete(c.id) }}
-                          aria-label="Usuń rozmowę"
+                          aria-label={t('chat.delete')}
                           className="flex items-center justify-center rounded-md"
                           style={{width:20,height:20,color:'var(--ink-faint)'}}
                         >
@@ -180,14 +184,15 @@ export function Sidebar({ isOpen, onClose, conversations, activeId, onSelect, on
             className="w-full flex items-center gap-2 text-xs px-3 py-2 rounded-lg transition-colors mb-1.5"
             style={{color:'var(--ink-soft)',border:'1px solid var(--border)'}}
           >
-            <ChartIcon size={13} /> Statystyki
+            <ChartIcon size={13} /> {t('admin.open')}
           </button>
+          <LanguageSwitch className="w-full mb-1.5" />
           <button
             onClick={onLogout}
             className="w-full flex items-center gap-2 text-xs px-3 py-2 rounded-lg transition-colors"
             style={{color:'var(--ink-soft)',border:'1px solid var(--border)'}}
           >
-            <LogoutIcon size={13} /> Wyloguj
+            <LogoutIcon size={13} /> {t('chat.logout')}
           </button>
           <p className="flex items-center justify-center gap-2 pt-2.5" style={{fontSize:11,color:'var(--ink-soft)'}}>
             <StudioMark size={20} /> NullPointer Studio

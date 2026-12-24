@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="pl">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta http-equiv="refresh" content="8;url=https://bezfiltra.beer" />
-  <title>Bez Filtra · przenosimy się</title>
+  <title>Bez Filtra · we are moving</title>
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
     html, body { height: 100%; }
@@ -64,6 +64,7 @@
       font-size: 12px;
       color: #948A7C;
     }
+    .countdown i { font-style: normal; }
     .countdown span {
       color: #6E655A;
       font-variant-numeric: tabular-nums;
@@ -78,22 +79,38 @@
       animation: fill 8s linear forwards;
     }
     @keyframes fill { from { width: 0; } to { width: 100%; } }
+    html[lang="pl"] [data-lang="en"], html[lang="en"] [data-lang="pl"] { display: none; }
   </style>
+  <script>
+    // Zapisany wybór języka albo język przeglądarki, jak w aplikacji (frontend/src/lib/i18n.ts).
+    (function () {
+      var lang = null
+      try { lang = localStorage.getItem('bf-lang') } catch (e) {}
+      if (lang !== 'pl' && lang !== 'en') lang = /^pl\b/i.test(navigator.language) ? 'pl' : 'en'
+      document.documentElement.lang = lang
+      if (lang === 'pl') document.title = 'Bez Filtra · przenosimy się'
+    })()
+  </script>
 </head>
 <body>
   <div class="card">
     <div class="logo"></div>
     <div class="wordmark">Bez Filtra</div>
-    <div class="badge">przenosimy się na nowy serwer</div>
-    <p class="message">
+    <div class="badge"><span data-lang="pl">przenosimy się na nowy serwer</span><span data-lang="en">moving to a new server</span></div>
+    <p class="message" data-lang="pl">
       Ulepszyliśmy infrastrukturę - <strong>Bez Filtra</strong> działa teraz
       na dedykowanym serwerze z akceleracją GPU.<br /><br />
       Znajdziesz nas pod nowym adresem:
     </p>
+    <p class="message" data-lang="en">
+      We upgraded our infrastructure - <strong>Bez Filtra</strong> now runs
+      on a dedicated server with GPU acceleration.<br /><br />
+      You will find us at the new address:
+    </p>
     <a class="btn" href="https://bezfiltra.beer">
-      Przejdź na bezfiltra.beer →
+      <span data-lang="pl">Przejdź na bezfiltra.beer →</span><span data-lang="en">Go to bezfiltra.beer →</span>
     </a>
-    <div class="countdown">automatyczne przekierowanie za <span id="s">8</span> s</div>
+    <div class="countdown"><i data-lang="pl">automatyczne przekierowanie za</i><i data-lang="en">redirecting in</i> <span id="s">8</span> s</div>
     <div class="bar"></div>
   </div>
 

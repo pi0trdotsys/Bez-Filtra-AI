@@ -1,6 +1,7 @@
 import { useState, useCallback, useRef, useEffect } from 'react'
 import { streamChat } from '@/api/chat'
 import type { Message } from '@/types/chat'
+import { t } from '@/lib/i18n'
 
 const DURATIONS_KEY = 'ai-chat-durations'
 const MAX_SAMPLES = 8
@@ -119,7 +120,7 @@ export function useChat(initialMessages: Message[] = [], model?: string, systemP
         // Przerwanie - zachowaj częściową odpowiedź, usuń tylko pusty placeholder
         setMessages(prev => prev.filter(m => m.id !== assistantMessage.id || m.content !== ''))
       } else {
-        setError(err instanceof Error ? err.message : 'Nieznany błąd')
+        setError(err instanceof Error ? err.message : t('error.unknown'))
         setMessages(prev => prev.filter(m => m.id !== assistantMessage.id))
       }
     } finally {

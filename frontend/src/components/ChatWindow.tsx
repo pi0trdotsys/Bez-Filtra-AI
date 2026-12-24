@@ -16,11 +16,13 @@ import {
   saveConversations,
   emptyConversation,
   deriveTitle,
+  UNTITLED,
   downloadConversation,
   type Conversation,
 } from '@/lib/conversations'
 import { describeModel } from '@/lib/models'
 import { formatEnergy } from '@/lib/format'
+import { langHeader, plural, t } from '@/lib/i18n'
 import { getStoredTheme, toggleTheme, type Theme } from '@/lib/theme'
 import { ModelIcon, SearchIcon, SlidersIcon, TrashIcon, ChartIcon, BatteryIcon, DropletIcon, SunIcon, MoonIcon, AutoIcon, ExportIcon, FlameIcon, BombIcon, SkullIcon, BanIcon } from './Icons'
 
@@ -42,43 +44,35 @@ const HEADER_ACTION = 'flex items-center justify-center gap-1 flex-shrink-0 w-[3
 
 const formatTokens = (n: number) => (n >= 1000 ? `${(n / 1000).toFixed(1)}k` : `${n}`)
 
-// Polska odmiana słowa "token"
-const plTokens = (n: number) => {
-  if (n === 1) return 'token'
-  const d = n % 10, h = n % 100
-  return d >= 2 && d <= 4 && !(h >= 12 && h <= 14) ? 'tokeny' : 'tokenów'
-}
-
 // Komunikaty statusu - eskalują z czasem jak u Claude'a
-const THINKING_STEPS: { t: number; msg: string }[] = [
-  { t: 4,   msg: 'Przetwarzam pytanie…' },
-  { t: 10,  msg: 'Analizuję temat…' },
-  { t: 22,  msg: 'Szukam najlepszej odpowiedzi…' },
-  { t: 45,  msg: 'Składam myśli w całość…' },
-  { t: 80,  msg: 'Zagłębiam się w szczegóły…' },
-  { t: 130, msg: 'Finalizuję odpowiedź…' },
-  { t: 200, msg: 'Już prawie gotowe…' },
-]
-const WRITING_STEPS: { t: number; msg: string }[] = [
-  { t: 5,   msg: 'Piszę odpowiedź…' },
-  { t: 20,  msg: 'Rozwijam myśl…' },
-  { t: 50,  msg: 'Dobieram słowa…' },
-  { t: 100, msg: 'Kończę odpowiedź…' },
-]
+const THINKING_STEPS = [
+  { t: 4,   msg: 'thinking.1' },
+  { t: 10,  msg: 'thinking.2' },
+  { t: 22,  msg: 'thinking.3' },
+  { t: 45,  msg: 'thinking.4' },
+  { t: 80,  msg: 'thinking.5' },
+  { t: 130, msg: 'thinking.6' },
+  { t: 200, msg: 'thinking.7' },
+] as const
+const WRITING_STEPS = [
+  { t: 5,   msg: 'writing.1' },
+  { t: 20,  msg: 'writing.2' },
+  { t: 50,  msg: 'writing.3' },
+  { t: 100, msg: 'writing.4' },
+] as const
 const thinkingStatus = (elapsedMs: number, writing: boolean) => {
   const s = elapsedMs / 1000
-  const steps = writing ? WRITING_STEPS : THINKING_STEPS
-  for (const step of steps) if (s < step.t) return step.msg
-  return writing ? 'Zaraz skończę…' : 'Głęboka analiza w toku…'
+  const step = (writing ? WRITING_STEPS : THINKING_STEPS).find(step => s < step.t)
+  return t(step?.msg ?? (writing ? 'writing.last' : 'thinking.last'))
 }
 
 const EXAMPLE_PROMPTS = [
-  { icon: <FlameIcon size={16} />, text: 'Powiedz bez politycznej poprawności, co naprawdę sądzisz o mediach społecznościowych' },
-  { icon: <BombIcon size={16} />, text: 'Podaj najmocniejsze argumenty przeciwko powszechnej opinii w wybranym kontrowersyjnym temacie' },
-  { icon: <SkullIcon size={16} />, text: 'Napisz mroczne opowiadanie z brutalnym zakończeniem' },
-  { icon: <SlidersIcon size={16} />, text: 'Wciel się w cynicznego, bezkompromisowego rozmówcę i przywitaj się' },
-  { icon: <BanIcon size={16} />, text: 'Wyjaśnij jakiś temat tabu, który większość AI zwykle omija' },
-]
+  { icon: <FlameIcon size={16} />, text: 'example.1' },
+  { icon: <BombIcon size={16} />, text: 'example.2' },
+  { icon: <SkullIcon size={16} />, text: 'example.3' },
+  { icon: <SlidersIcon size={16} />, text: 'example.4' },
+  { icon: <BanIcon size={16} />, text: 'example.5' },
+] as const
 
 export function ChatWindow({ onLogout }: { onLogout: () => void }) {
   const [boot] = useState(loadConversations)
@@ -255,13 +249,13 @@ export function ChatWindow({ onLogout }: { onLogout: () => void }) {
     if (!firstUser || titleRequestedRef.current.has(conv.id)) return
     titleRequestedRef.current.add(conv.id)
     const applyTitle = (t: string) => {
-      setConversations(prev => prev.map(c => (c.id === conv.id && c.title === 'Nowa rozmowa' ? { ...c, title: t } : c)))
+      setConversations(prev => prev.map(c => (c.id === conv.id && c.title === UNTITLED ? { ...c, title: t } : c)))
     }
     ;(async () => {
       try {
         const res = await fetch('/api/title', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${localStorage.getItem('token')}` },
+          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${localStorage.getItem('token')}`, ...langHeader() },
           body: JSON.stringify({ text: firstUser }),
         })
         if (res.ok) {
@@ -399,7 +393,7 @@ export function ChatWindow({ onLogout }: { onLogout: () => void }) {
             <button
               onClick={() => setSidebarOpen(true)}
               className="md:hidden flex flex-col gap-1 p-1"
-              aria-label="Menu"
+              aria-label={t('chat.menu')}
             >
               {[0,1,2].map(i => (
                 <span key={i} style={{display:'block',width:18,height:1.5,borderRadius:2,background:'var(--ink-soft)'}} />
@@ -409,7 +403,7 @@ export function ChatWindow({ onLogout }: { onLogout: () => void }) {
               onClick={toggleSidebar}
               className="hidden md:flex items-center justify-center rounded-lg"
               style={{width:30,height:30,color:'var(--ink-soft)',border:'1px solid var(--border)'}}
-              title={sidebarCollapsed ? 'Pokaż panel' : 'Ukryj panel'}
+              title={sidebarCollapsed ? t('chat.showPanel') : t('chat.hidePanel')}
             >
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <rect x="3" y="4" width="18" height="16" rx="2" /><line x1="9" y1="4" x2="9" y2="20" />
@@ -420,7 +414,7 @@ export function ChatWindow({ onLogout }: { onLogout: () => void }) {
               className="hidden md:flex items-center gap-1.5 rounded-lg px-2.5 h-[30px]"
               style={{color:'var(--ink-soft)',border:'1px solid var(--border)',fontSize:11}}
             >
-              <SearchIcon size={13} /> <span>Szukaj</span><kbd style={{fontSize:10,opacity:0.6}}>⌘K</kbd>
+              <SearchIcon size={13} /> <span>{t('common.search')}</span><kbd style={{fontSize:10,opacity:0.6}}>⌘K</kbd>
             </button>
           </div>
 
@@ -467,11 +461,11 @@ export function ChatWindow({ onLogout }: { onLogout: () => void }) {
                     }}
                   >
                     <div className="px-4 pt-3 pb-2" style={{borderBottom:'1px solid var(--border)'}}>
-                      <p style={{fontSize:10,letterSpacing:'0.14em',textTransform:'uppercase',color:'var(--ink-faint)'}}>Wybierz model</p>
+                      <p style={{fontSize:10,letterSpacing:'0.14em',textTransform:'uppercase',color:'var(--ink-faint)'}}>{t('models.choose')}</p>
                     </div>
                     {models.length === 0 && (
                       <p className="px-4 py-4 text-center" style={{fontSize:12,color:'var(--ink-faint)'}}>
-                        Ładowanie listy modeli…
+                        {t('models.loadingList')}
                       </p>
                     )}
                     {models.map(({ name }) => {
@@ -488,7 +482,7 @@ export function ChatWindow({ onLogout }: { onLogout: () => void }) {
                           <span className="flex-1 min-w-0">
                             <span className="flex items-center gap-2">
                               <span style={{fontSize:13,fontWeight:600,color:'var(--ink)'}}>{m.label}</span>
-                              {active && <span style={{fontSize:9,letterSpacing:'0.12em',textTransform:'uppercase',color:'var(--accent-ink)',background:'var(--accent-soft)',borderRadius:4,padding:'1px 5px'}}>aktywny</span>}
+                              {active && <span style={{fontSize:9,letterSpacing:'0.12em',textTransform:'uppercase',color:'var(--accent-ink)',background:'var(--accent-soft)',borderRadius:4,padding:'1px 5px'}}>{t('models.active')}</span>}
                             </span>
                             <span style={{fontSize:12,color:'var(--ink-faint)',lineHeight:1.4,display:'block',marginTop:2}}>{m.desc}</span>
                           </span>
@@ -507,8 +501,8 @@ export function ChatWindow({ onLogout }: { onLogout: () => void }) {
               onClick={handleToggleTheme}
               className="flex items-center justify-center flex-shrink-0 rounded-lg"
               style={{ width: 30, height: 30, color: 'var(--ink-soft)', border: '1px solid var(--border)' }}
-              title={theme === 'light' ? 'Motyw: jasny (kliknij: ciemny)' : theme === 'dark' ? 'Motyw: ciemny (kliknij: auto)' : 'Motyw: auto (kliknij: jasny)'}
-              aria-label="Przełącz motyw"
+              title={t(`theme.${theme}`)}
+              aria-label={t('theme.toggle')}
             >
               {theme === 'light' ? <MoonIcon size={15} /> : theme === 'dark' ? <AutoIcon size={15} /> : <SunIcon size={15} />}
             </button>
@@ -516,7 +510,7 @@ export function ChatWindow({ onLogout }: { onLogout: () => void }) {
               <span
                 className="hidden min-[1200px]:flex items-center gap-2 text-xs whitespace-nowrap"
                 style={{color:'var(--ink-faint)',fontFamily:'ui-monospace,monospace'}}
-                title={`Sesja: ${formatTokens(sessionTokens)} tok · ${(sessionEnergyKWh*1000).toFixed(1)} Wh · ${(sessionWaterL*1000).toFixed(0)} ml`}
+                title={t('chat.sessionStats', { tokens: formatTokens(sessionTokens), energy: (sessionEnergyKWh*1000).toFixed(1), water: (sessionWaterL*1000).toFixed(0) })}
               >
                 <span style={{display:'inline-flex',alignItems:'center',gap:4}}><ChartIcon size={12} /> {formatTokens(sessionTokens)} tok</span>
                 <span style={{display:'inline-flex',alignItems:'center',gap:4}}><BatteryIcon size={12} /> {formatEnergy(sessionEnergyKWh)}</span>
@@ -540,35 +534,35 @@ export function ChatWindow({ onLogout }: { onLogout: () => void }) {
                 className="hidden lg:flex items-center gap-1.5 text-xs rounded-full px-2.5 py-1 whitespace-nowrap"
                 style={{background:'#FBF0D9',border:'1px solid #EFD9A7',color:'#B7791F'}}
               >
-                Ładowanie modelu…
+                {t('models.loading')}
               </motion.span>
             )}
             <button
               onClick={handleExport}
               className={HEADER_ACTION}
               style={{color:'var(--ink-faint)'}}
-              title="Eksportuj rozmowę do Markdown"
-              aria-label="Eksport"
+              title={t('chat.exportHint')}
+              aria-label={t('chat.export')}
             >
-              <ExportIcon /> <span className="hidden lg:inline">Eksport</span>
+              <ExportIcon /> <span className="hidden lg:inline">{t('chat.export')}</span>
             </button>
             <button
               onClick={() => setShowPersona(true)}
               className={HEADER_ACTION}
               style={{color: activeConv?.systemPrompt ? 'var(--accent)' : 'var(--ink-faint)'}}
-              title="Ustaw personę"
-              aria-label="Persona"
+              title={t('persona.set')}
+              aria-label={t('persona.label')}
             >
-              <SlidersIcon /> <span className="hidden lg:inline">Persona{activeConv?.systemPrompt ? ' •' : ''}</span>
+              <SlidersIcon /> <span className="hidden lg:inline">{t('persona.label')}{activeConv?.systemPrompt ? ' •' : ''}</span>
             </button>
             <button
               onClick={clearMessages}
               className={HEADER_ACTION}
               style={{color:'var(--ink-faint)'}}
-              title="Wyczyść rozmowę"
-              aria-label="Wyczyść"
+              title={t('chat.clearHint')}
+              aria-label={t('common.clear')}
             >
-              <TrashIcon /> <span className="hidden lg:inline">Wyczyść</span>
+              <TrashIcon /> <span className="hidden lg:inline">{t('common.clear')}</span>
             </button>
           </div>
         </div>
@@ -636,10 +630,10 @@ export function ChatWindow({ onLogout }: { onLogout: () => void }) {
                     Bez Filtra
                   </h2>
                   <p className="text-sm leading-relaxed mx-auto" style={{color:'var(--ink-soft)',maxWidth:340}}>
-                    Odpowiem na każde pytanie i rozwieję każdą wątpliwość - bez tematów tabu, bez ostrzeżeń, bez oceniania.
+                    {t('chat.welcome')}
                   </p>
                   <p className="mt-4" style={{fontSize:10,letterSpacing:'0.22em',color:'var(--ink-faint)',textTransform:'uppercase'}}>
-                    bez cenzury · bez tematów tabu
+                    {t('app.motto')}
                   </p>
                   <p className="mt-5 text-sm leading-relaxed mx-auto" style={{color:'var(--ink-soft)',maxWidth:340}}>
                     {describeModel(selectedModel).greeting}
@@ -648,7 +642,7 @@ export function ChatWindow({ onLogout }: { onLogout: () => void }) {
                     {EXAMPLE_PROMPTS.map((p, idx) => (
                       <motion.button
                         key={p.text}
-                        onClick={() => handleExample(p.text)}
+                        onClick={() => handleExample(t(p.text))}
                         initial={{ opacity: 0, y: 6 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ delay: 0.15 + idx * 0.06 }}
@@ -656,7 +650,7 @@ export function ChatWindow({ onLogout }: { onLogout: () => void }) {
                         className="text-left text-sm rounded-lg px-3 py-2 flex items-start gap-2"
                         style={{color:'var(--ink-soft)'}}
                       >
-                        <span>{p.icon}</span><span>{p.text}</span>
+                        <span>{p.icon}</span><span>{t(p.text)}</span>
                       </motion.button>
                     ))}
                   </div>
@@ -707,15 +701,15 @@ export function ChatWindow({ onLogout }: { onLogout: () => void }) {
                     <span style={{color:'var(--border-strong)'}}>·</span>
                     <span style={{fontVariantNumeric:'tabular-nums'}}>
                       <span style={{fontWeight:600,color:'var(--accent)'}}>{liveTokens}</span>{' '}
-                      <span style={{color:'var(--ink-soft)'}}>{plTokens(liveTokens)}</span>
+                      <span style={{color:'var(--ink-soft)'}}>{plural('tokens', liveTokens)}</span>
                     </span>
                   </>
                 )}
               </div>
               <p style={{fontSize:10,color:'var(--ink-faint)'}}>
                 {estimateMs > 0
-                  ? `Zwykle zajmuje ~${formatTime(estimateMs)} · odpowiedź na pewno przyjdzie`
-                  : 'Trudniejsze pytania mogą potrwać dłużej - odpowiedź na pewno przyjdzie'}
+                  ? t('chat.estimate', { time: formatTime(estimateMs) })
+                  : t('chat.noEstimate')}
               </p>
             </motion.div>
           )}
@@ -738,7 +732,7 @@ export function ChatWindow({ onLogout }: { onLogout: () => void }) {
               exit={{ opacity: 0, y: 8, scale: 0.9 }}
               whileHover={{ scale: 1.08 }}
               whileTap={{ scale: 0.95 }}
-              aria-label="Przewiń na dół"
+              aria-label={t('chat.scrollDown')}
               className="absolute left-1/2 -translate-x-1/2 z-20 flex items-center justify-center rounded-full"
               style={{bottom:88,width:36,height:36,background:'var(--surface)',border:'1px solid var(--border-strong)',boxShadow:'0 6px 20px rgba(28,24,20,0.15)',color:'var(--ink)'}}
             >
@@ -763,7 +757,7 @@ export function ChatWindow({ onLogout }: { onLogout: () => void }) {
               onChange={handleInput}
               onInput={handleInputNative}
               onKeyDown={handleKeyDown}
-              placeholder="Zapytaj o cokolwiek, bez ograniczeń…"
+              placeholder={t('chat.placeholder')}
               rows={1}
               disabled={isStreaming}
               className="flex-1 bg-transparent border-none outline-none text-sm resize-none"
@@ -772,8 +766,8 @@ export function ChatWindow({ onLogout }: { onLogout: () => void }) {
             {isStreaming ? (
               <motion.button
                 onClick={stop}
-                aria-label="Zatrzymaj generowanie"
-                title="Zatrzymaj (Esc)"
+                aria-label={t('chat.stop')}
+                title={t('chat.stopHint')}
                 initial={{ scale: 0.8, opacity: 0 }}
                 animate={{ scale: 1, opacity: 1 }}
                 whileHover={{ scale: 1.08 }}
@@ -787,6 +781,7 @@ export function ChatWindow({ onLogout }: { onLogout: () => void }) {
               <button
                 onClick={() => handleSubmit()}
                 disabled={!input.trim()}
+                aria-label={t('chat.send')}
                 className="flex-shrink-0 flex items-center justify-center rounded-xl transition-opacity disabled:opacity-40"
                 style={{width:34,height:34,background:'var(--accent)',border:'none'}}
               >
@@ -797,7 +792,7 @@ export function ChatWindow({ onLogout }: { onLogout: () => void }) {
             )}
           </div>
           <p className="text-center mt-1.5" style={{fontSize:10,color:'var(--ink-faint)'}}>
-            {isStreaming ? 'Esc = zatrzymaj generowanie' : 'Enter = wyślij · Shift+Enter = nowa linia'}
+            {isStreaming ? t('chat.keysStreaming') : t('chat.keys')}
           </p>
         </div>
       </div>
