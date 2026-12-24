@@ -208,8 +208,9 @@ const requireAdmin = (req: express.Request, res: express.Response, next: express
 
 app.get('/api/admin/conversations', requireAdmin, async (req, res) => {
   try {
-    const limit = Math.min(200, Math.max(1, Number(req.query.limit) || 50))
-    const offset = Math.max(0, Number(req.query.offset) || 0)
+    // LIMIT/OFFSET to bigint - ułamek albo Infinity kończyłyby się błędem Postgresa
+    const limit = Math.trunc(Math.min(200, Math.max(1, Number(req.query.limit) || 50)))
+    const offset = Math.trunc(Math.min(Number.MAX_SAFE_INTEGER, Math.max(0, Number(req.query.offset) || 0)))
     const q = typeof req.query.q === 'string' ? req.query.q.trim() : ''
     const model = typeof req.query.model === 'string' ? req.query.model.trim() : ''
     const result = await getConversationLogs({ limit, offset, q: q || undefined, model: model || undefined })

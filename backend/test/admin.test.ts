@@ -47,3 +47,10 @@ test('panel przy niedostępnej bazie daje 503 bez szczegółów błędu', async 
     assert.deepEqual(await res.json(), { error: 'Baza niedostępna' })
   }
 })
+
+test('rozmowy: ułamkowe i nieskończone stronicowanie trafia do bazy jako liczby całkowite', async () => {
+  assert.equal((await get('?limit=10.5&offset=2.7')).status, 200)
+  assert.deepEqual(lastCall()[1], [10, 2])
+  await get('?limit=Infinity&offset=Infinity')
+  assert.ok((lastCall()[1] as number[]).every(Number.isSafeInteger), String(lastCall()[1]))
+})
