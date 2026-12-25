@@ -152,8 +152,8 @@ sudo systemctl enable --now cloudflared
 ### Aktualizacja
 
 Uruchom ponownie ten sam skrypt: `./redeploy.sh`. Ustawia on kod na najnowszą wersję z GitHuba i przebudowuje kontenery. Nie edytuj na
-serwerze plików z repozytorium: skrypt przenosi takie zmiany do `git stash`, razem z plikami dodanymi przez Ciebie, na przykład
-`docker-compose.override.yml`. Plik `.env` zostaje na miejscu.
+serwerze plików z repozytorium: skrypt przenosi takie zmiany do `git stash`. Pliki dodane przez Ciebie, na przykład
+`docker-compose.override.yml` i `.env`, zostają na miejscu.
 
 ## Modele
 
@@ -169,8 +169,7 @@ serwerze plików z repozytorium: skrypt przenosi takie zmiany do `git stash`, ra
 
 - **Nowy model:** wystarczy `ollama pull <model>`. Lista w aplikacji pokazuje wszystko, co ma Ollama.
 - **Model domyślny:** `DEFAULT_MODEL` w `.env`. Bez tej zmiennej `docker-compose.yml` wybiera `huihui_ai/qwen2.5-abliterate:7b`.
-- **Model awaryjny:** `FALLBACK_MODEL` wchodzi, gdy wybrany model się nie załaduje. Ustaw go backendowi w `docker-compose.override.yml`,
-  bo `docker-compose.yml` nie przekazuje tej zmiennej z `.env`.
+- **Model awaryjny:** `FALLBACK_MODEL` wchodzi, gdy wybrany model się nie załaduje. Ustaw go w `.env`.
 - **Szybkość:** bardzo orientacyjnie od 8 do 15 tokenów na sekundę dla modelu 5 GB. Zależy od sprzętu.
 
 <details>

@@ -22,10 +22,11 @@ if [ "${BF_REEXEC:-}" != 1 ] && [ "${BF_NOPULL:-}" != 1 ]; then
   fi
   # Lokalne zmiany w śledzonych plikach (np. po ręcznych edycjach na serwerze)
   # chowamy do stash jako backup, a drzewo twardo równamy do origin - deploy
-  # zawsze ląduje czysto i nigdy nie blokuje się na konflikcie.
+  # zawsze ląduje czysto i nigdy nie blokuje się na konflikcie. Bez -u: pliki spoza
+  # repozytorium (docker-compose.override.yml z adresem Ollamy) mają zostać na miejscu.
   if ! git diff --quiet || ! git diff --cached --quiet; then
     printf "  ${D}  wykryto lokalne zmiany - chowam do stash (backup)…${Z}\n"
-    git stash push -u -m "redeploy-autostash-$(date +%F_%H-%M-%S)" >/dev/null 2>&1 || true
+    git stash push -m "redeploy-autostash-$(date +%F_%H-%M-%S)" >/dev/null 2>&1 || true
   fi
   git reset --hard "origin/$BR" >/dev/null
   printf "  ${C}⟳${Z}  kod zrównany z origin/${BR}\n"

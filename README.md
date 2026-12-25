@@ -152,8 +152,8 @@ sudo systemctl enable --now cloudflared
 ### Update
 
 Run the same script again: `./redeploy.sh`. It sets the code to the latest version from GitHub and rebuilds the containers. Do not edit
-files from the repository on the server: the script moves such edits to `git stash`, together with files you added, such as
-`docker-compose.override.yml`. Your `.env` stays where it is.
+files from the repository on the server: the script moves such edits to `git stash`. Files you added, such as
+`docker-compose.override.yml` and `.env`, stay where they are.
 
 ## Models
 
@@ -169,8 +169,7 @@ files from the repository on the server: the script moves such edits to `git sta
 
 - **Adding a model:** `ollama pull <model>` is enough. The list in the app shows everything that Ollama has.
 - **Default model:** `DEFAULT_MODEL` in `.env`. Without it `docker-compose.yml` picks `huihui_ai/qwen2.5-abliterate:7b`.
-- **Backup model:** `FALLBACK_MODEL` takes over when the chosen model does not load. Set it for the backend in
-  `docker-compose.override.yml`, because `docker-compose.yml` does not pass it on from `.env`.
+- **Backup model:** `FALLBACK_MODEL` takes over when the chosen model does not load. Set it in `.env`.
 - **Speed:** very roughly 8 to 15 tokens per second for a 5 GB model. It depends on the hardware.
 
 <details>
