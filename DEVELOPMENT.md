@@ -74,7 +74,7 @@ ollama pull huihui_ai/qwen3-abliterated:4b
 
 ### 4b. Tuning wydajności na CPU (bez GPU)
 
-Gdy Ollama działa natywnie na hoście, liczy się przepustowość RAM i liczba wątków. Z tych zmiennych `docker-compose.yml` przekazuje z `.env` tylko `DEFAULT_MODEL` (bez niej wybiera `huihui_ai/qwen2.5-abliterate:7b`). Pozostałe dopisz backendowi w `docker-compose.override.yml`, obok `OLLAMA_URL`:
+Gdy Ollama działa natywnie na hoście, liczy się przepustowość RAM i liczba wątków. Te zmienne wpisz w `.env`. Bez `DEFAULT_MODEL` `docker-compose.yml` wybiera `huihui_ai/qwen2.5-abliterate:7b`:
 
 | Zmienna | Domyślnie | Opis |
 |---|---|---|
